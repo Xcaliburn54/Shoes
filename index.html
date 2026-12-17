@@ -745,7 +745,8 @@
       }
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
+      const oldToken = authToken;
       isAdmin = false;
       authToken = '';
       document.getElementById('adminWorkspace').classList.add('hidden');
@@ -753,6 +754,13 @@
       populateFilters();
       renderCatalog();
       showToast('Sesión de dueño cerrada');
+      if (oldToken) {
+        try {
+          await apiPost({ action: 'logout', token: oldToken });
+        } catch (err) {
+          // Si falla la red, el token igual expirará solo en caché
+        }
+      }
     }
 
     function switchAdminTab(tabName) {
