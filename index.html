@@ -34,10 +34,49 @@
 <body class="text-slate-800 pb-24 antialiased">
 
   <!-- Notificación Toast Flotante -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] hidden transition-all duration-300 w-[90%] max-w-sm">
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[80] hidden transition-all duration-300 w-[90%] max-w-sm">
     <div id="toastBox" class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center justify-center gap-2.5">
       <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
       <span id="toastMsg">Listo</span>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN (RESUMEN) Y PROGRESO EN VIVO -->
+  <div id="opModal" class="fixed inset-0 bg-slate-900/70 z-[75] hidden flex items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center gap-2.5">
+        <i id="opModalIcon" class="fa-solid fa-clipboard-check text-emerald-400 text-lg"></i>
+        <h3 id="opModalTitle" class="font-extrabold text-base">Confirmar Operación</h3>
+      </div>
+
+      <!-- Vista 1: Resumen previo a confirmar -->
+      <div id="opModalConfirmView" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500">Revisa el resumen antes de guardar los cambios:</p>
+        <div id="opModalSummary" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm space-y-2 max-h-64 overflow-y-auto"></div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeOpModal()" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Cancelar
+          </button>
+          <button type="button" id="opModalConfirmBtn" onclick="executePendingOp()" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-accent hover:opacity-90 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i> Confirmar y Guardar
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista 2: Progreso mientras se guarda -->
+      <div id="opModalProgressView" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
+          <i id="opProgressSpinner" class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-accent"></i>
+        </div>
+        <div>
+          <p id="opProgressLabel" class="text-sm font-extrabold text-slate-900">Procesando operación...</p>
+          <p id="opProgressDetail" class="text-xs text-slate-500 mt-1">Por favor, no cierres esta ventana.</p>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+          <div id="opProgressBar" class="bg-brand-accent h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <p id="opProgressPercent" class="text-xs font-extrabold text-slate-600">10%</p>
+      </div>
     </div>
   </div>
 
@@ -153,55 +192,32 @@
       </div>
 
       <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Crear Nueva Zapatería -->
         <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <h3 class="text-sm font-extrabold text-slate-900 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Registrar Nueva Zapatería</h3>
           <form onsubmit="handleCreateStore(event)" class="space-y-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">ID corto para el link (sin espacios)</label>
-              <input type="text" id="newStoreId" required placeholder="ej. zapateria-elena"
-                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+              <input type="text" id="newStoreId" required placeholder="ej. zapateria-elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre de la Zapatería</label>
-              <input type="text" id="newStoreName" required placeholder="ej. Zapatería Elena"
-                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="newStoreName" required placeholder="ej. Zapatería Elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">WhatsApp (código país + número, sin +)</label>
-              <input type="text" id="newStoreWa" required placeholder="ej. 584121234567"
-                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="newStoreWa" required placeholder="ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Usuario Dueño</label>
-                <input type="text" id="newStoreUser" required placeholder="ej. elena"
-                       class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Clave Inicial</label>
-                <input type="text" id="newStorePass" required placeholder="mín. 4 caracteres"
-                       class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-              </div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Usuario Dueño</label><input type="text" id="newStoreUser" required placeholder="ej. elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Clave Inicial</label><input type="text" id="newStorePass" required placeholder="mín. 4 caracteres" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Color Principal</label>
-                <input type="color" id="newStoreColor1" value="#0f172a" class="w-full h-9 rounded-lg border border-slate-300 bg-white cursor-pointer">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Color Acento</label>
-                <input type="color" id="newStoreColor2" value="#059669" class="w-full h-9 rounded-lg border border-slate-300 bg-white cursor-pointer">
-              </div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Color Principal</label><input type="color" id="newStoreColor1" value="#0f172a" class="w-full h-9 rounded-lg border border-slate-300 bg-white cursor-pointer"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Color Acento</label><input type="color" id="newStoreColor2" value="#059669" class="w-full h-9 rounded-lg border border-slate-300 bg-white cursor-pointer"></div>
             </div>
-            <button type="submit" id="btnCreateStore"
-                    class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition">
-              Crear Zapatería
-            </button>
+            <button type="submit" id="btnCreateStore" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition">Crear Zapatería</button>
           </form>
         </div>
-
-        <!-- Lista de Zapaterías -->
         <div class="lg:col-span-7">
           <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tiendas Registradas</h3>
           <div id="superStoresList" class="space-y-2.5"></div>
@@ -309,20 +325,27 @@
         </div>
       </div>
 
-      <!-- TAB 2: ENTRADA DE MERCANCÍA -->
+      <!-- TAB 2: ENTRADA DE MERCANCÍA (NUEVO FLUJO MULTI-COLOR: 1. MODELO -> 2. COLORES Y FOTOS -> 3. TALLAS/CANT/COLOR) -->
       <div id="adminTab_add" class="hidden p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">Entrada de Mercancía</h2>
-            <p class="text-xs text-slate-500">Selecciona un modelo del historial o registra uno nuevo por lote de tallas.</p>
+            <h2 class="text-base font-extrabold text-slate-900">Entrada de Mercancía (Multi-Color)</h2>
+            <p class="text-xs text-slate-500">1. Elige el modelo · 2. Agrega los colores y fotos · 3. Registra tallas y cantidades.</p>
           </div>
           <span id="batchTotalPairsBadge" class="bg-brand-primary text-white text-xs font-bold px-3 py-1.5 rounded-full">Total: 0 pares</span>
         </div>
+
         <form id="addForm" onsubmit="handleAddProductBatch(event)" class="space-y-5">
-          <input type="file" id="inFoto" accept="image/*" onchange="previewUploadImage(event)" class="hidden">
+          <!-- Input oculto reutilizable para capturar foto de cualquier color -->
+          <input type="file" id="colorPhotoFileInput" accept="image/*" onchange="onColorPhotoPicked(event)" class="hidden">
+
+          <!-- PASO 1: SELECCIONAR MODELO -->
           <div id="existingModelSection" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">1. Selecciona el Modelo Existente</label>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] mr-1">1</span>
+                Selecciona el Modelo
+              </label>
               <button type="button" onclick="toggleNewModelMode(true)" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs">
                 <i class="fa-solid fa-plus"></i> Registrar Modelo Nuevo
               </button>
@@ -338,39 +361,22 @@
                 <p id="existPreviewPrice" class="text-xs font-bold text-slate-600 mt-0.5">Precio actual: $0.00</p>
               </div>
             </div>
-            <div id="existingModelColorBox" class="hidden pt-1 space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">2. Color que llegó</label>
-                <input type="text" id="inColorExisting" oninput="onExistingColorTyped()" placeholder="Escribe un color nuevo o toca uno existente abajo..."
-                       class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
-                <div id="existingColorsPills" class="flex flex-wrap gap-1.5 mt-2"></div>
-              </div>
-              <div id="existingColorPhotoBox" class="hidden bg-white border border-slate-200 rounded-xl p-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p id="existingColorPhotoTitle" class="text-xs font-bold text-slate-800"><i class="fa-solid fa-camera text-brand-accent mr-1"></i> Foto para este color</p>
-                    <p id="existingColorPhotoHint" class="text-[11px] text-slate-500">Sube la foto de este nuevo color para que aparezca en el catálogo</p>
-                  </div>
-                  <div class="flex gap-2">
-                    <button type="button" onclick="triggerPhotoInput('camera')" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center gap-1.5 transition"><i class="fa-solid fa-camera"></i> Cámara</button>
-                    <button type="button" onclick="triggerPhotoInput('gallery')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold py-2 px-3 rounded-xl flex items-center gap-1.5 transition"><i class="fa-solid fa-image"></i> Galería</button>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div id="newModelSection" class="hidden bg-amber-50/50 p-4 rounded-xl border border-amber-300/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-3">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-sparkles text-amber-600"></i> Registrando Modelo Nuevo</h3>
-                <p class="text-[11px] text-slate-500">Completa los datos base y foto del nuevo calzado</p>
+                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">1</span>
+                  Datos del Modelo Nuevo
+                </h3>
+                <p class="text-[11px] text-slate-500">Los colores y fotos los agregarás en el Paso 2.</p>
               </div>
               <button type="button" id="btnBackToExisting" onclick="toggleNewModelMode(false)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-arrow-left"></i> Usar modelo existente
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Marca</label><input type="text" id="inMarca" placeholder="Ej. Nike" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Modelo</label><input type="text" id="inModelo" placeholder="Ej. Air Force 1" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Género</label>
@@ -378,32 +384,62 @@
                   <option value="Caballero">Caballero</option><option value="Dama">Dama</option><option value="Unisex">Unisex</option><option value="Niños">Niños</option>
                 </select>
               </div>
-              <div><label class="block text-xs font-bold text-slate-700 mb-1">Color</label><input type="text" id="inColorNew" placeholder="Ej. Blanco/Negro" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Precio Venta USD ($)</label><input type="number" step="0.01" id="inPrecio" placeholder="Ej. 45.00" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></div>
-              <div><label class="block text-xs font-bold text-slate-700 mb-1">Foto del Modelo</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="triggerPhotoInput('camera')" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-camera"></i> Cámara</button>
-                  <button type="button" onclick="triggerPhotoInput('gallery')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-image"></i> Galería</button>
-                </div>
-              </div>
             </div>
           </div>
 
-          <div id="uploadPreviewBox" class="hidden flex items-center justify-between gap-3 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-            <div class="flex items-center gap-3">
-              <img id="uploadPreviewImg" src="" class="w-16 h-16 rounded-xl object-cover border border-emerald-300 bg-white">
-              <div><p class="text-xs font-bold text-emerald-900">Foto lista para subir</p><p id="uploadFileName" class="text-[11px] text-emerald-700 truncate max-w-[200px] sm:max-w-xs"></p></div>
+          <!-- PASO 2: SELECCIONAR COLORES QUE LLEGARON (Y FOTOS) -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3.5">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">2</span>
+                Colores que llegaron en esta entrada
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Selecciona los colores existentes o escribe nuevos. Si un color no tiene foto, te pedirá subirla aquí mismo.</p>
             </div>
-            <button type="button" onclick="clearSelectedPhoto()" class="text-xs font-bold text-rose-600 hover:underline px-2">Quitar</button>
+
+            <!-- Píldoras de colores ya registrados para el modelo -->
+            <div id="existingColorsPillsWrap" class="hidden">
+              <span class="text-[11px] font-bold text-slate-500 block mb-1.5">Colores registrados de este modelo (toca para agregar):</span>
+              <div id="existingColorsPills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Input para agregar color nuevo -->
+            <div class="flex gap-2">
+              <input type="text" id="newColorEntryInput" placeholder="Escribe un color (ej. Blanco, Negro, Rojo...)"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();addEntryColorFromInput();}"
+                     class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold focus:bg-white focus:outline-none">
+              <button type="button" onclick="addEntryColorFromInput()"
+                      class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
+                <i class="fa-solid fa-plus mr-1"></i> Agregar Color
+              </button>
+            </div>
+
+            <!-- Lista de tarjetas de colores seleccionados (con estado de foto) -->
+            <div id="selectedEntryColorsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p>
+            </div>
           </div>
 
+          <!-- PASO 3: TALLAS, CANTIDAD Y COLOR -->
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div><h3 class="text-sm font-extrabold text-slate-900">Tallas y Cantidades que Entran</h3><p class="text-[11px] text-slate-500">Agrega cada talla recibida y cuántos pares llegaron</p></div>
-              <button type="button" onclick="addBatchSizeRow()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition"><i class="fa-solid fa-plus"></i> Agregar otra talla</button>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">3</span>
+                  Tallas, Cantidades y Color
+                </h3>
+                <p class="text-[11px] text-slate-500">Asigna cada talla recibida al color correspondiente</p>
+              </div>
+              <button type="button" onclick="addBatchSizeRow()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus"></i> Agregar fila
+              </button>
             </div>
             <div class="grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-slate-400 px-1 mb-1.5">
-              <div class="col-span-5 sm:col-span-4">Talla (cm)</div><div class="col-span-5 sm:col-span-4">Cantidad (pares)</div><div class="col-span-2 sm:col-span-4 text-right">Quitar</div>
+              <div class="col-span-5">Color</div>
+              <div class="col-span-3">Talla (cm)</div>
+              <div class="col-span-3">Cant.</div>
+              <div class="col-span-1 text-right"><i class="fa-solid fa-trash-can"></i></div>
             </div>
             <div id="batchRowsContainer" class="space-y-2"></div>
             <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
@@ -442,64 +478,35 @@
         </div>
       </div>
 
-      <!-- TAB 4: MARCA Y AJUSTES (NOMBRE, ESLOGAN, LOGO, COLORES, WHATSAPP, CLAVE) -->
+      <!-- TAB 4: MARCA Y AJUSTES -->
       <div id="adminTab_settings" class="hidden p-4 sm:p-5">
         <div class="max-w-xl bg-slate-50 p-5 rounded-xl border border-slate-200/80">
           <h2 class="text-base font-extrabold text-slate-900 mb-1">Personalización de Marca y Ajustes</h2>
           <p class="text-xs text-slate-500 mb-4">Cambia el nombre, logo y colores de tu tienda al instante, sin tocar código.</p>
           <form onsubmit="handleSaveSettings(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu Tienda</label>
-                <input type="text" id="cfgNombre" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Eslogan / Subtítulo</label>
-                <input type="text" id="cfgEslogan" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
-              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu Tienda</label><input type="text" id="cfgNombre" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Eslogan / Subtítulo</label><input type="text" id="cfgEslogan" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></div>
             </div>
-
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <img id="cfgLogoPreview" src="" alt="Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200">
-                <div>
-                  <p class="text-xs font-bold text-slate-800">Logo de la Tienda</p>
-                  <p class="text-[11px] text-slate-500">Imagen cuadrada recomendada (PNG o JPG)</p>
-                </div>
+                <div><p class="text-xs font-bold text-slate-800">Logo de la Tienda</p><p class="text-[11px] text-slate-500">Imagen cuadrada recomendada (PNG o JPG)</p></div>
               </div>
               <div>
                 <input type="file" id="cfgLogoFile" accept="image/*" onchange="previewLogoUpload(event)" class="hidden">
-                <button type="button" onclick="document.getElementById('cfgLogoFile').click()"
-                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-                  <i class="fa-solid fa-upload mr-1"></i> Subir Logo
-                </button>
+                <button type="button" onclick="document.getElementById('cfgLogoFile').click()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-upload mr-1"></i> Subir Logo</button>
               </div>
             </div>
-
             <div class="grid grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Color Principal (Botones/Títulos)</label>
-                <input type="color" id="cfgColor1" class="w-full h-10 rounded-xl border border-slate-300 bg-white cursor-pointer">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Color de Acento (Precios/Tallas)</label>
-                <input type="color" id="cfgColor2" class="w-full h-10 rounded-xl border border-slate-300 bg-white cursor-pointer">
-              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Color Principal</label><input type="color" id="cfgColor1" class="w-full h-10 rounded-xl border border-slate-300 bg-white cursor-pointer"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Color de Acento</label><input type="color" id="cfgColor2" class="w-full h-10 rounded-xl border border-slate-300 bg-white cursor-pointer"></div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp (código país + número, sin +)</label>
-                <input type="text" id="cfgWhatsapp" required placeholder="Ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nueva Contraseña (opcional)</label>
-                <input type="password" id="cfgNewPass" placeholder="Dejar en blanco para no cambiar" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
-              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp (código país + número, sin +)</label><input type="text" id="cfgWhatsapp" required placeholder="Ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Nueva Contraseña (opcional)</label><input type="password" id="cfgNewPass" placeholder="Dejar en blanco para no cambiar" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></div>
             </div>
-
-            <button type="submit" id="btnSaveSettings"
-                    class="w-full bg-brand-primary hover:opacity-90 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+            <button type="submit" id="btnSaveSettings" class="w-full bg-brand-primary hover:opacity-90 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-floppy-disk"></i> Guardar Marca y Ajustes
             </button>
           </form>
@@ -522,8 +529,7 @@
     <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Buscar modelo o marca..."
-               class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:bg-white focus:outline-none transition">
+        <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Buscar modelo o marca..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:bg-white focus:outline-none transition">
       </div>
       <select id="filterBrand" onchange="renderCatalog()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
         <option value="">Todas las marcas</option>
@@ -571,6 +577,15 @@
     let isNewModelMode = false;
     let uniqueModelsMap = {};
 
+    // Estado del nuevo flujo multi-color de Entrada de Mercancía
+    // entryColors = [{ name: 'Blanco', existingImageUrl: '', newFile: null, previewUrl: '' }]
+    let entryColors = [];
+    let pendingPhotoColorIndex = -1;
+
+    // Estado del modal de resumen + progreso
+    let pendingOpAction = null;
+    let progressTimer = null;
+
     async function apiGet(params) {
       const qs = new URLSearchParams(Object.assign({ store: CURRENT_STORE_ID }, params)).toString();
       const res = await fetch(`${API_URL}?${qs}`);
@@ -586,26 +601,79 @@
       return await res.json();
     }
 
+    // ---------- MODAL DE CONFIRMACIÓN Y PROGRESO ----------
+    function openOpConfirmModal({ title, summaryHtml, iconClass, onConfirm }) {
+      pendingOpAction = onConfirm;
+      document.getElementById('opModalTitle').textContent = title || 'Confirmar Operación';
+      document.getElementById('opModalIcon').className = iconClass || 'fa-solid fa-clipboard-check text-emerald-400 text-lg';
+      document.getElementById('opModalSummary').innerHTML = summaryHtml;
+      document.getElementById('opModalConfirmView').classList.remove('hidden');
+      document.getElementById('opModalProgressView').classList.add('hidden');
+      document.getElementById('opModal').classList.remove('hidden');
+    }
+
+    function closeOpModal() {
+      clearInterval(progressTimer);
+      pendingOpAction = null;
+      document.getElementById('opModal').classList.add('hidden');
+    }
+
+    function setOpProgress(percent, label, detail) {
+      const pct = Math.min(100, Math.max(0, Math.round(percent)));
+      document.getElementById('opProgressBar').style.width = pct + '%';
+      document.getElementById('opProgressPercent').textContent = pct + '%';
+      if (label) document.getElementById('opProgressLabel').textContent = label;
+      if (detail) document.getElementById('opProgressDetail').textContent = detail;
+    }
+
+    async function executePendingOp() {
+      if (!pendingOpAction) return;
+      const fn = pendingOpAction;
+      document.getElementById('opModalConfirmView').classList.add('hidden');
+      document.getElementById('opModalProgressView').classList.remove('hidden');
+      document.getElementById('opProgressSpinner').className = 'fa-solid fa-circle-notch fa-spin text-2xl text-brand-accent';
+      setOpProgress(15, 'Iniciando operación...', 'Preparando datos para enviar...');
+
+      let currentPct = 15;
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (currentPct < 88) {
+          currentPct += Math.random() * 8;
+          if (currentPct > 88) currentPct = 88;
+          const stageLabel = currentPct < 45
+            ? 'Enviando datos al servidor...'
+            : currentPct < 75
+              ? 'Guardando cambios en Google Sheets...'
+              : 'Actualizando catálogo...';
+          setOpProgress(currentPct, stageLabel, 'Esto tomará solo unos segundos.');
+        }
+      }, 450);
+
+      try {
+        await fn(setOpProgress);
+        clearInterval(progressTimer);
+        document.getElementById('opProgressSpinner').className = 'fa-solid fa-circle-check text-3xl text-emerald-500';
+        setOpProgress(100, '¡Operación completada!', 'Los cambios se guardaron correctamente.');
+        setTimeout(() => closeOpModal(), 900);
+      } catch (err) {
+        clearInterval(progressTimer);
+        closeOpModal();
+        showToast(err.message || 'Ocurrió un error al guardar', true);
+      }
+    }
+
     function applyBrandTheme(store) {
       if (!store) return;
       currentStore = store;
       document.title = store.nombre || 'Catálogo de Calzado';
       document.getElementById('brandTitle').textContent = store.nombre || 'Catálogo de Calzado';
       document.getElementById('brandTagline').textContent = store.eslogan || 'Elige tu talla y pide directo por WhatsApp';
-
-      if (store.colorPrincipal) {
-        document.documentElement.style.setProperty('--brand-primary', store.colorPrincipal);
-      }
-      if (store.colorAcento) {
-        document.documentElement.style.setProperty('--brand-accent', store.colorAcento);
-      }
-
+      if (store.colorPrincipal) document.documentElement.style.setProperty('--brand-primary', store.colorPrincipal);
+      if (store.colorAcento) document.documentElement.style.setProperty('--brand-accent', store.colorAcento);
       const logoBox = document.getElementById('brandLogoContainer');
-      if (store.logoUrl) {
-        logoBox.innerHTML = `<img src="${store.logoUrl}" alt="${store.nombre}" class="w-full h-full object-cover">`;
-      } else {
-        logoBox.innerHTML = `<i class="fa-solid fa-shoe-prints"></i>`;
-      }
+      logoBox.innerHTML = store.logoUrl
+        ? `<img src="${store.logoUrl}" alt="${store.nombre}" class="w-full h-full object-cover">`
+        : `<i class="fa-solid fa-shoe-prints"></i>`;
     }
 
     function formatSizeWithInches(val) {
@@ -694,11 +762,9 @@
     function setGenderFilter(gender) {
       selectedGender = gender;
       document.querySelectorAll('.gender-pill').forEach(btn => {
-        if (btn.dataset.gender === gender) {
-          btn.className = 'gender-pill px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary text-white shadow-xs transition shrink-0';
-        } else {
-          btn.className = 'gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0';
-        }
+        btn.className = btn.dataset.gender === gender
+          ? 'gender-pill px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary text-white shadow-xs transition shrink-0'
+          : 'gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0';
       });
       renderCatalog();
     }
@@ -739,12 +805,7 @@
       const grid = document.getElementById('catalogGrid');
       const groupList = Object.values(groups);
       if (groupList.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-12 text-center">
-            <i class="fa-solid fa-box-open text-3xl text-slate-300 mb-2"></i>
-            <p class="text-sm font-bold text-slate-700">No encontramos modelos disponibles</p>
-            <p class="text-xs text-slate-400 mt-1">Prueba cambiando los filtros o la talla</p>
-          </div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-12 text-center"><i class="fa-solid fa-box-open text-3xl text-slate-300 mb-2"></i><p class="text-sm font-bold text-slate-700">No encontramos modelos disponibles</p><p class="text-xs text-slate-400 mt-1">Prueba cambiando los filtros o la talla</p></div>`;
         return;
       }
       grid.innerHTML = groupList.map(g => {
@@ -768,57 +829,39 @@
               </div>
               <div class="p-4">
                 <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${g.marca}</p>
-                    <h3 class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">${g.modelo}</h3>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="text-lg font-extrabold text-brand-accent">$${activeVariant.precio.toFixed(2)}</span>
-                  </div>
+                  <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${g.marca}</p><h3 class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">${g.modelo}</h3></div>
+                  <div class="text-right shrink-0"><span class="text-lg font-extrabold text-brand-accent">$${activeVariant.precio.toFixed(2)}</span></div>
                 </div>
                 <div class="mt-3.5">
                   <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5">Color: <strong class="text-slate-800">${selColor}</strong></span>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${colors.map(c => `<button type="button" onclick="selectColor('${g.key}', '${c}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${c === selColor ? 'bg-brand-primary text-white border-brand-primary shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c}</button>`).join('')}
-                  </div>
+                  <div class="flex flex-wrap gap-1.5">${colors.map(c => `<button type="button" onclick="selectColor('${g.key}', '${c}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${c === selColor ? 'bg-brand-primary text-white border-brand-primary shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c}</button>`).join('')}</div>
                 </div>
                 <div class="mt-3.5">
                   <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5">Talla disponible:</span>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectSize('${g.key}', '${v.talla}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${String(v.talla) === String(selTalla) ? 'bg-brand-accent text-white border-brand-accent shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'}">${formatSizeWithInches(v.talla)}</button>`).join('')}
-                  </div>
+                  <div class="flex flex-wrap gap-1.5">${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectSize('${g.key}', '${v.talla}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${String(v.talla) === String(selTalla) ? 'bg-brand-accent text-white border-brand-accent shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'}">${formatSizeWithInches(v.talla)}</button>`).join('')}</div>
                 </div>
                 <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span class="text-slate-500">Disponibilidad:</span>
-                  <span class="font-bold ${activeVariant.stock > 0 ? 'text-brand-accent' : 'text-rose-600'}">
-                    ${activeVariant.stock > 0 ? `${activeVariant.stock} ${activeVariant.stock === 1 ? 'par' : 'pares'}` : 'Agotado'}
-                  </span>
+                  <span class="font-bold ${activeVariant.stock > 0 ? 'text-brand-accent' : 'text-rose-600'}">${activeVariant.stock > 0 ? `${activeVariant.stock} ${activeVariant.stock === 1 ? 'par' : 'pares'}` : 'Agotado'}</span>
                 </div>
               </div>
             </div>
             <div class="px-4 pb-4">
-              ${activeVariant.stock > 0 ? `
-                <button type="button" onclick="requestWhatsAppOrder('${activeVariant.id}', this)"
-                   class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow-xs">
-                  <i class="fa-brands fa-whatsapp text-lg"></i> Pedir por WhatsApp
-                </button>
-              ` : `
-                <button disabled class="w-full bg-slate-100 text-slate-400 font-bold py-2.5 px-4 rounded-xl text-sm cursor-not-allowed">Sin Stock</button>
-              `}
+              ${activeVariant.stock > 0
+                ? `<button type="button" onclick="requestWhatsAppOrder('${activeVariant.id}', this)" class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow-xs"><i class="fa-brands fa-whatsapp text-lg"></i> Pedir por WhatsApp</button>`
+                : `<button disabled class="w-full bg-slate-100 text-slate-400 font-bold py-2.5 px-4 rounded-xl text-sm cursor-not-allowed">Sin Stock</button>`}
             </div>
           </article>
         `;
       }).join('');
     }
+    function selectColor(gk, c) { cardSelections[gk] = { color: c, talla: '' }; renderCatalog(); }
+    function selectSize(gk, t) { cardSelections[gk].talla = t; renderCatalog(); }
 
-    function selectColor(groupKey, color) { cardSelections[groupKey] = { color: color, talla: '' }; renderCatalog(); }
-    function selectSize(groupKey, talla) { cardSelections[groupKey].talla = talla; renderCatalog(); }
-
-    // ================= LOGIN (DUEÑO / SUPER ADMIN) =================
+    // ================= LOGIN / LOGOUT =================
     function openPinModal() {
       if (isAdmin) {
-        const el = userRole === 'superadmin' ? document.getElementById('superAdminWorkspace') : document.getElementById('adminWorkspace');
-        el.scrollIntoView({ behavior: 'smooth' });
+        (userRole === 'superadmin' ? document.getElementById('superAdminWorkspace') : document.getElementById('adminWorkspace')).scrollIntoView({ behavior: 'smooth' });
         return;
       }
       document.getElementById('loginPass').value = '';
@@ -838,12 +881,9 @@
         if (!res.ok) throw new Error(res.error);
         if (!res.valid) { showToast('Usuario o contraseña incorrectos', true); return; }
 
-        isAdmin = true;
-        userRole = res.role;
-        authToken = res.token;
+        isAdmin = true; userRole = res.role; authToken = res.token;
         closePinModal();
         document.getElementById('adminBadge').classList.remove('hidden');
-
         if (userRole === 'superadmin') {
           document.getElementById('roleBadgeText').innerHTML = '<i class="fa-solid fa-crown text-amber-500"></i> Super Admin';
           document.getElementById('superAdminWorkspace').classList.remove('hidden');
@@ -856,16 +896,11 @@
           document.getElementById('superAdminWorkspace').classList.add('hidden');
           recentSales = res.recentSales || [];
           fillSettingsForm(res.store);
-          populateFilters();
-          renderCatalog();
-          refreshAdminViews();
+          populateFilters(); renderCatalog(); refreshAdminViews();
           showToast('Modo Dueño activado');
         }
-      } catch (err) {
-        showToast('Error: ' + err.message, true);
-      } finally {
-        btn.disabled = false; btn.textContent = 'Entrar';
-      }
+      } catch (err) { showToast('Error: ' + err.message, true); }
+      finally { btn.disabled = false; btn.textContent = 'Entrar'; }
     }
 
     async function logoutAdmin() {
@@ -874,14 +909,11 @@
       document.getElementById('adminWorkspace').classList.add('hidden');
       document.getElementById('superAdminWorkspace').classList.add('hidden');
       document.getElementById('adminBadge').classList.add('hidden');
-      populateFilters(); renderCatalog();
-      showToast('Sesión cerrada');
-      if (oldToken) {
-        try { await apiPost({ action: 'logout', token: oldToken }); } catch (err) {}
-      }
+      populateFilters(); renderCatalog(); showToast('Sesión cerrada');
+      if (oldToken) { try { await apiPost({ action: 'logout', token: oldToken }); } catch (err) {} }
     }
 
-    // ================= FUNCIONES SUPER ADMIN =================
+    // ================= SUPER ADMIN =================
     async function loadSuperStores() {
       try {
         const res = await apiPost({ action: 'superListStores', token: authToken });
@@ -889,86 +921,55 @@
         renderSuperStoresList(res.stores || []);
       } catch (err) { showToast(err.message, true); }
     }
-
     function renderSuperStoresList(stores) {
       const box = document.getElementById('superStoresList');
-      if (!stores.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">No hay zapaterías registradas.</p>';
-        return;
-      }
+      if (!stores.length) { box.innerHTML = '<p class="text-xs text-slate-400">No hay zapaterías registradas.</p>'; return; }
       const baseUrl = window.location.origin + window.location.pathname;
       box.innerHTML = stores.map(s => {
         const storeUrl = `${baseUrl}?tienda=${encodeURIComponent(s.storeId)}`;
         return `
           <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:${s.colorPrincipal}"></span>
-                <p class="font-extrabold text-sm text-slate-900 truncate">${s.nombre}</p>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.activa ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
-                  ${s.activa ? 'ACTIVA' : 'INACTIVA'}
-                </span>
-              </div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0" style="background:${s.colorPrincipal}"></span><p class="font-extrabold text-sm text-slate-900 truncate">${s.nombre}</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.activa ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${s.activa ? 'ACTIVA' : 'INACTIVA'}</span></div>
               <p class="text-[11px] text-slate-500 mt-1 truncate">ID: <strong>${s.storeId}</strong> · Usuario: <strong>${s.adminUser}</strong> · WA: ${s.whatsapp || '-'}</p>
               <a href="${storeUrl}" target="_blank" class="text-[11px] text-blue-600 hover:underline break-all">${storeUrl}</a>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <button onclick="copyText('${storeUrl}')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Copiar Link</button>
               <button onclick="promptResetPass('${s.storeId}')" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1.5 rounded-lg">Clave</button>
-              <button onclick="toggleStoreActive('${s.storeId}', ${!s.activa})"
-                      class="text-xs font-bold px-2.5 py-1.5 rounded-lg ${s.activa ? 'bg-rose-100 hover:bg-rose-200 text-rose-700' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}">
-                ${s.activa ? 'Desactivar' : 'Activar'}
-              </button>
+              <button onclick="toggleStoreActive('${s.storeId}', ${!s.activa})" class="text-xs font-bold px-2.5 py-1.5 rounded-lg ${s.activa ? 'bg-rose-100 hover:bg-rose-200 text-rose-700' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}">${s.activa ? 'Desactivar' : 'Activar'}</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
-
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt).then(() => showToast('Enlace copiado al portapapeles'));
-    }
-
+    function copyText(txt) { navigator.clipboard.writeText(txt).then(() => showToast('Enlace copiado')); }
     async function handleCreateStore(e) {
       e.preventDefault();
-      const btn = document.getElementById('btnCreateStore');
-      btn.disabled = true;
+      const btn = document.getElementById('btnCreateStore'); btn.disabled = true;
       try {
-        const res = await apiPost({
-          action: 'superCreateStore',
-          token: authToken,
-          payload: {
-            storeId: document.getElementById('newStoreId').value.trim(),
-            nombre: document.getElementById('newStoreName').value.trim(),
-            whatsapp: document.getElementById('newStoreWa').value.trim(),
-            adminUser: document.getElementById('newStoreUser').value.trim(),
-            adminPass: document.getElementById('newStorePass').value.trim(),
-            colorPrincipal: document.getElementById('newStoreColor1').value,
-            colorAcento: document.getElementById('newStoreColor2').value
-          }
-        });
+        const res = await apiPost({ action: 'superCreateStore', token: authToken, payload: {
+          storeId: document.getElementById('newStoreId').value.trim(),
+          nombre: document.getElementById('newStoreName').value.trim(),
+          whatsapp: document.getElementById('newStoreWa').value.trim(),
+          adminUser: document.getElementById('newStoreUser').value.trim(),
+          adminPass: document.getElementById('newStorePass').value.trim(),
+          colorPrincipal: document.getElementById('newStoreColor1').value,
+          colorAcento: document.getElementById('newStoreColor2').value
+        }});
         if (!res.ok) throw new Error(res.error);
-        e.target.reset();
-        renderSuperStoresList(res.stores || []);
-        showToast('¡Zapatería creada exitosamente!');
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
+        e.target.reset(); renderSuperStoresList(res.stores || []); showToast('¡Zapatería creada!');
+      } catch (err) { showToast(err.message, true); }
+      finally { btn.disabled = false; }
     }
-
     async function toggleStoreActive(storeId, activa) {
       try {
         const res = await apiPost({ action: 'superToggleStore', token: authToken, storeId, activa });
         if (!res.ok) throw new Error(res.error);
-        renderSuperStoresList(res.stores || []);
-        showToast(activa ? 'Tienda activada' : 'Tienda desactivada');
+        renderSuperStoresList(res.stores || []); showToast(activa ? 'Tienda activada' : 'Tienda desactivada');
       } catch (err) { showToast(err.message, true); }
     }
-
     async function promptResetPass(storeId) {
-      const newPass = prompt(`Nueva contraseña para la zapatería "${storeId}" (mín. 4 caracteres):`);
+      const newPass = prompt(`Nueva contraseña para "${storeId}" (mín. 4 caracteres):`);
       if (!newPass) return;
       try {
         const res = await apiPost({ action: 'superResetPass', token: authToken, storeId, newPass });
@@ -977,7 +978,7 @@
       } catch (err) { showToast(err.message, true); }
     }
 
-    // ================= MARCA Y AJUSTES DEL DUEÑO =================
+    // ================= MARCA Y AJUSTES (CON MODAL DE RESUMEN Y PROGRESO) =================
     function fillSettingsForm(store) {
       if (!store) return;
       document.getElementById('cfgNombre').value = store.nombre || '';
@@ -1001,48 +1002,63 @@
 
     function handleSaveSettings(e) {
       e.preventDefault();
-      const btn = document.getElementById('btnSaveSettings');
-      btn.disabled = true;
+      const nombre = document.getElementById('cfgNombre').value.trim();
+      const eslogan = document.getElementById('cfgEslogan').value.trim();
+      const color1 = document.getElementById('cfgColor1').value;
+      const color2 = document.getElementById('cfgColor2').value;
+      const whatsapp = document.getElementById('cfgWhatsapp').value.trim();
+      const newPass = document.getElementById('cfgNewPass').value;
+      const logoInput = document.getElementById('cfgLogoFile');
+      const hasNewLogo = Boolean(logoInput.files && logoInput.files[0]);
 
-      const send = async (logoData) => {
-        try {
+      const summaryHtml = `
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Nombre:</span><strong class="text-slate-900 text-right">${nombre}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Eslogan:</span><span class="text-slate-800 text-right">${eslogan || '(sin eslogan)'}</span></div>
+        <div class="flex justify-between gap-2 items-center"><span class="text-slate-500">Colores:</span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded border border-slate-300" style="background:${color1}"></span>
+            <span class="w-4 h-4 rounded border border-slate-300" style="background:${color2}"></span>
+          </span>
+        </div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Logo:</span><strong class="text-slate-800">${hasNewLogo ? 'Se subirá nuevo logo' : 'Se mantiene el actual'}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">WhatsApp:</span><strong class="text-slate-900">${whatsapp}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Contraseña:</span><strong class="${newPass ? 'text-amber-700' : 'text-slate-500'}">${newPass ? 'Se actualizará' : 'Sin cambios'}</strong></div>
+      `;
+
+      openOpConfirmModal({
+        title: 'Guardar Marca y Ajustes',
+        iconClass: 'fa-solid fa-palette text-emerald-400 text-lg',
+        summaryHtml,
+        onConfirm: async (updateProgress) => {
+          let logoData = {};
+          if (hasNewLogo) {
+            updateProgress(25, 'Procesando logo...', 'Codificando imagen del logo...');
+            const file = logoInput.files[0];
+            const b64 = await readFileAsBase64(file);
+            logoData = { logoBase64: b64, logoName: file.name || 'logo.png', logoMimeType: file.type || 'image/png' };
+          }
+          updateProgress(55, 'Guardando ajustes en el servidor...', 'Actualizando marca y configuración...');
           const res = await apiPost({
             action: 'updateSettings',
             token: authToken,
-            payload: Object.assign({
-              nombre: document.getElementById('cfgNombre').value.trim(),
-              eslogan: document.getElementById('cfgEslogan').value.trim(),
-              colorPrincipal: document.getElementById('cfgColor1').value,
-              colorAcento: document.getElementById('cfgColor2').value,
-              whatsapp: document.getElementById('cfgWhatsapp').value.trim(),
-              newPass: document.getElementById('cfgNewPass').value
-            }, logoData)
+            payload: Object.assign({ nombre, eslogan, colorPrincipal: color1, colorAcento: color2, whatsapp, newPass }, logoData)
           });
           if (!res.ok) throw new Error(res.error);
           applyBrandTheme(res.store);
           fillSettingsForm(res.store);
           document.getElementById('cfgLogoFile').value = '';
           showToast('Marca y ajustes guardados');
-        } catch (err) {
-          showToast(err.message, true);
-        } finally {
-          btn.disabled = false;
         }
-      };
+      });
+    }
 
-      const logoInput = document.getElementById('cfgLogoFile');
-      if (logoInput.files && logoInput.files[0]) {
-        const file = logoInput.files[0];
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = evt => send({
-          logoBase64: evt.target.result.split(',')[1],
-          logoName: file.name || 'logo.png',
-          logoMimeType: file.type || 'image/png'
-        });
+        reader.onload = evt => resolve(evt.target.result.split(',')[1]);
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
         reader.readAsDataURL(file);
-      } else {
-        send({});
-      }
+      });
     }
 
     function switchAdminTab(tabName) {
@@ -1071,6 +1087,7 @@
       }
     }
 
+    // ================= ENTRADA DE MERCANCÍA MULTI-COLOR =================
     function populateExistingModelsDropdown() {
       uniqueModelsMap = {};
       allItems.forEach(item => {
@@ -1099,61 +1116,176 @@
     }
 
     function toggleNewModelMode(enableNew) {
-      isNewModelMode = enableNew; clearSelectedPhoto();
+      isNewModelMode = enableNew;
+      entryColors = [];
       document.getElementById('existingModelSection').classList.toggle('hidden', enableNew);
       document.getElementById('newModelSection').classList.toggle('hidden', !enableNew);
+      document.getElementById('existingColorsPillsWrap').classList.toggle('hidden', enableNew);
       if (!enableNew) onExistingModelChange();
+      else { renderSelectedEntryColors(); refreshBatchColorSelects(); }
     }
 
     function onExistingModelChange() {
       const key = document.getElementById('existingModelSelect').value;
       const card = document.getElementById('existingModelSummaryCard');
-      const colorBox = document.getElementById('existingModelColorBox');
+      const pillsWrap = document.getElementById('existingColorsPillsWrap');
       const pillsBox = document.getElementById('existingColorsPills');
-      clearSelectedPhoto();
-      if (!key || !uniqueModelsMap[key]) { card.classList.add('hidden'); colorBox.classList.add('hidden'); document.getElementById('existingColorPhotoBox').classList.add('hidden'); return; }
+      entryColors = [];
+
+      if (!key || !uniqueModelsMap[key]) {
+        card.classList.add('hidden');
+        pillsWrap.classList.add('hidden');
+        renderSelectedEntryColors();
+        refreshBatchColorSelects();
+        return;
+      }
       const m = uniqueModelsMap[key];
       document.getElementById('existPreviewImg').src = m.imagen || 'https://via.placeholder.com/150x150?text=Sin+Foto';
       document.getElementById('existPreviewMeta').textContent = `${m.marca} · ${m.genero}`;
       document.getElementById('existPreviewTitle').textContent = m.modelo;
       document.getElementById('existPreviewPrice').textContent = `Precio catálogo: $${m.precio.toFixed(2)}`;
-      pillsBox.innerHTML = Object.values(m.colorImages).map(cObj => `<button type="button" onclick="selectExistingColorPill('${cObj.displayName}')" class="px-2.5 py-1 text-xs bg-white hover:bg-slate-900 hover:text-white border border-slate-300 rounded-lg font-semibold text-slate-700 transition">${cObj.displayName}</button>`).join('');
-      card.classList.remove('hidden'); colorBox.classList.remove('hidden'); onExistingColorTyped();
-    }
 
-    function selectExistingColorPill(colorName) { document.getElementById('inColorExisting').value = colorName; onExistingColorTyped(); }
-
-    function onExistingColorTyped() {
-      const key = document.getElementById('existingModelSelect').value;
-      const photoBox = document.getElementById('existingColorPhotoBox');
-      if (!key || !uniqueModelsMap[key]) { photoBox.classList.add('hidden'); return; }
-      const m = uniqueModelsMap[key];
-      const typedColor = document.getElementById('inColorExisting').value.trim();
-      if (!typedColor) { document.getElementById('existPreviewImg').src = m.imagen || 'https://via.placeholder.com/150x150?text=Sin+Foto'; photoBox.classList.add('hidden'); return; }
-      photoBox.classList.remove('hidden');
-      const existingColorData = m.colorImages[typedColor.toLowerCase()];
-      if (existingColorData && existingColorData.imagen) {
-        document.getElementById('existPreviewImg').src = existingColorData.imagen;
-        document.getElementById('existingColorPhotoTitle').innerHTML = `<i class="fa-solid fa-check-circle text-brand-accent mr-1"></i> Color existente (ya tiene foto)`;
-        document.getElementById('existingColorPhotoHint').textContent = `Se usará su foto actual, o puedes subir una nueva para reemplazarla`;
+      const existingColorObjs = Object.values(m.colorImages);
+      if (existingColorObjs.length > 0) {
+        pillsBox.innerHTML = existingColorObjs.map(cObj => `
+          <button type="button" onclick="addEntryColor('${cObj.displayName.replace(/'/g, "\\'")}')"
+                  class="px-2.5 py-1 text-xs bg-white hover:bg-brand-primary hover:text-white border border-slate-300 rounded-lg font-semibold text-slate-700 transition">
+            + ${cObj.displayName}
+          </button>
+        `).join('');
+        pillsWrap.classList.remove('hidden');
       } else {
-        document.getElementById('existPreviewImg').src = m.imagen || 'https://via.placeholder.com/150x150?text=Nuevo+Color';
-        document.getElementById('existingColorPhotoTitle').innerHTML = `<i class="fa-solid fa-camera text-amber-600 mr-1"></i> Nuevo color "${typedColor}" — Agrega su foto`;
-        document.getElementById('existingColorPhotoHint').textContent = `Toma una foto o elige de galería para que este color salga con su imagen en el catálogo`;
+        pillsWrap.classList.add('hidden');
       }
+      card.classList.remove('hidden');
+      renderSelectedEntryColors();
+      refreshBatchColorSelects();
     }
 
-    function resetBatchRows() { document.getElementById('batchRowsContainer').innerHTML = ''; addBatchSizeRow('', ''); updateBatchTotalPairs(); }
+    function addEntryColorFromInput() {
+      const inp = document.getElementById('newColorEntryInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      addEntryColor(val);
+      inp.value = '';
+      inp.focus();
+    }
+
+    function addEntryColor(colorName) {
+      const clean = String(colorName || '').trim();
+      if (!clean) return;
+      if (entryColors.some(c => c.name.toLowerCase() === clean.toLowerCase())) {
+        showToast(`El color "${clean}" ya está agregado`);
+        return;
+      }
+      let existingImg = '';
+      if (!isNewModelMode) {
+        const key = document.getElementById('existingModelSelect').value;
+        const m = uniqueModelsMap[key];
+        if (m && m.colorImages && m.colorImages[clean.toLowerCase()]) {
+          existingImg = m.colorImages[clean.toLowerCase()].imagen || '';
+        }
+      }
+      entryColors.push({
+        name: clean,
+        existingImageUrl: existingImg,
+        newFile: null,
+        previewUrl: existingImg
+      });
+      renderSelectedEntryColors();
+      refreshBatchColorSelects();
+    }
+
+    function removeEntryColor(idx) {
+      entryColors.splice(idx, 1);
+      renderSelectedEntryColors();
+      refreshBatchColorSelects();
+    }
+
+    function triggerColorPhotoPicker(idx, mode) {
+      pendingPhotoColorIndex = idx;
+      const fi = document.getElementById('colorPhotoFileInput');
+      fi.value = '';
+      if (mode === 'camera') fi.setAttribute('capture', 'environment');
+      else fi.removeAttribute('capture');
+      fi.click();
+    }
+
+    function onColorPhotoPicked(e) {
+      const file = e.target.files[0];
+      if (!file || pendingPhotoColorIndex < 0 || !entryColors[pendingPhotoColorIndex]) return;
+      entryColors[pendingPhotoColorIndex].newFile = file;
+      entryColors[pendingPhotoColorIndex].previewUrl = URL.createObjectURL(file);
+      renderSelectedEntryColors();
+    }
+
+    function renderSelectedEntryColors() {
+      const box = document.getElementById('selectedEntryColorsList');
+      if (entryColors.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p>';
+        return;
+      }
+      box.innerHTML = entryColors.map((c, idx) => {
+        const hasPhoto = Boolean(c.previewUrl);
+        return `
+          <div class="p-3 rounded-xl border ${hasPhoto ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'} flex items-center gap-3">
+            <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+              ${hasPhoto
+                ? `<img src="${c.previewUrl}" class="w-full h-full object-cover">`
+                : `<i class="fa-solid fa-camera text-amber-500 text-lg"></i>`}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-sm font-extrabold text-slate-900 truncate">${c.name}</p>
+                <button type="button" onclick="removeEntryColor(${idx})" class="text-slate-400 hover:text-rose-600 text-xs px-1" title="Quitar color"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <p class="text-[11px] ${hasPhoto ? 'text-emerald-700' : 'text-amber-700 font-semibold'}">
+                ${c.newFile ? 'Nueva foto lista' : (c.existingImageUrl ? 'Ya tiene foto' : 'Sin foto — sube una')}
+              </p>
+              <div class="flex gap-1.5 mt-1.5">
+                <button type="button" onclick="triggerColorPhotoPicker(${idx}, 'camera')" class="text-[11px] font-bold bg-brand-primary text-white px-2.5 py-1 rounded-lg hover:opacity-90"><i class="fa-solid fa-camera mr-1"></i>Foto</button>
+                <button type="button" onclick="triggerColorPhotoPicker(${idx}, 'gallery')" class="text-[11px] font-bold bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-image mr-1"></i>Galería</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getColorOptionsHtml(selectedVal = '') {
+      if (entryColors.length === 0) return '<option value="">-- Primero agrega colores arriba --</option>';
+      return entryColors.map(c => `<option value="${c.name}" ${c.name === selectedVal ? 'selected' : ''}>${c.name}</option>`).join('');
+    }
+
+    function refreshBatchColorSelects() {
+      document.querySelectorAll('.batch-color-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = getColorOptionsHtml(prev);
+        if (entryColors.some(c => c.name === prev)) sel.value = prev;
+      });
+    }
+
+    function resetBatchRows() {
+      document.getElementById('batchRowsContainer').innerHTML = '';
+      addBatchSizeRow('', '');
+      updateBatchTotalPairs();
+    }
+
     function addBatchSizeRow(presetSize = '', presetQty = '') {
+      const rows = document.querySelectorAll('.batch-row');
+      const lastColor = rows.length > 0 ? rows[rows.length - 1].querySelector('.batch-color-select').value : '';
       const row = document.createElement('div');
       row.className = 'batch-row grid grid-cols-12 gap-2 items-center';
       row.innerHTML = `
-        <div class="col-span-5 sm:col-span-4"><input type="number" step="0.5" required placeholder="Ej. 42" value="${presetSize}" class="batch-size-input w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
-        <div class="col-span-5 sm:col-span-4"><input type="number" min="1" required placeholder="Cant. (Ej. 5)" value="${presetQty}" oninput="updateBatchTotalPairs()" class="batch-qty-input w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
-        <div class="col-span-2 sm:col-span-4 flex justify-end"><button type="button" onclick="removeBatchSizeRow(this)" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button></div>
+        <div class="col-span-5"><select required class="batch-color-select w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50 focus:bg-white focus:outline-none">${getColorOptionsHtml(lastColor)}</select></div>
+        <div class="col-span-3"><input type="number" step="0.5" required placeholder="Ej. 42" value="${presetSize}" class="batch-size-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
+        <div class="col-span-3"><input type="number" min="1" required placeholder="Cant." value="${presetQty}" oninput="updateBatchTotalPairs()" class="batch-qty-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
+        <div class="col-span-1 flex justify-end"><button type="button" onclick="removeBatchSizeRow(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button></div>
       `;
-      document.getElementById('batchRowsContainer').appendChild(row); updateBatchTotalPairs();
+      document.getElementById('batchRowsContainer').appendChild(row);
+      updateBatchTotalPairs();
     }
+
     function quickAddSizePreset(sizeVal) {
       const rows = document.querySelectorAll('.batch-row');
       if (rows.length === 1) {
@@ -1161,80 +1293,112 @@
         if (!fs.value && !fq.value) { fs.value = sizeVal; fq.focus(); return; }
       }
       addBatchSizeRow(sizeVal, '');
-      const updated = document.querySelectorAll('.batch-row'); updated[updated.length - 1].querySelector('.batch-qty-input').focus();
+      const updated = document.querySelectorAll('.batch-row');
+      updated[updated.length - 1].querySelector('.batch-qty-input').focus();
     }
+
     function removeBatchSizeRow(btn) {
       if (document.querySelectorAll('.batch-row').length <= 1) { showToast('Debe quedar al menos una fila', true); return; }
-      btn.closest('.batch-row').remove(); updateBatchTotalPairs();
+      btn.closest('.batch-row').remove();
+      updateBatchTotalPairs();
     }
+
     function updateBatchTotalPairs() {
-      let total = 0; document.querySelectorAll('.batch-qty-input').forEach(inp => total += parseInt(inp.value) || 0);
+      let total = 0;
+      document.querySelectorAll('.batch-qty-input').forEach(inp => total += parseInt(inp.value) || 0);
       document.getElementById('batchTotalPairsBadge').textContent = `Total: ${total} ${total === 1 ? 'par' : 'pares'}`;
     }
-    function triggerPhotoInput(mode) {
-      const fi = document.getElementById('inFoto');
-      if (mode === 'camera') fi.setAttribute('capture', 'environment'); else fi.removeAttribute('capture');
-      fi.click();
-    }
-    function previewUploadImage(e) {
-      const file = e.target.files[0], box = document.getElementById('uploadPreviewBox');
-      if (file) { document.getElementById('uploadPreviewImg').src = URL.createObjectURL(file); document.getElementById('uploadFileName').textContent = file.name || 'Foto'; box.classList.remove('hidden'); }
-      else box.classList.add('hidden');
-    }
-    function clearSelectedPhoto() { document.getElementById('inFoto').value = ''; document.getElementById('uploadPreviewBox').classList.add('hidden'); }
 
     function handleAddProductBatch(e) {
       e.preventDefault();
+      if (entryColors.length === 0) { showToast('En el Paso 2 agrega al menos un color', true); return; }
+
       const variants = [];
       document.querySelectorAll('.batch-row').forEach(row => {
-        const talla = row.querySelector('.batch-size-input').value, stock = row.querySelector('.batch-qty-input').value;
-        if (talla && Number(stock) > 0) variants.push({ talla: String(talla).trim(), stock: Number(stock) });
+        const color = row.querySelector('.batch-color-select').value;
+        const talla = row.querySelector('.batch-size-input').value;
+        const stock = row.querySelector('.batch-qty-input').value;
+        if (color && talla && Number(stock) > 0) variants.push({ color, talla: String(talla).trim(), stock: Number(stock) });
       });
-      if (variants.length === 0) { showToast('Ingresa al menos una talla válida', true); return; }
+      if (variants.length === 0) { showToast('En el Paso 3 completa Color, Talla y Cantidad', true); return; }
 
-      let modelo = '', marca = '', genero = '', color = '', precio = 0, existingImageUrl = '';
-      const fileInput = document.getElementById('inFoto'), hasFile = Boolean(fileInput.files && fileInput.files[0]);
-
+      let modelo = '', marca = '', genero = '', precio = 0;
       if (!isNewModelMode) {
         const selectedKey = document.getElementById('existingModelSelect').value;
-        if (!selectedKey || !uniqueModelsMap[selectedKey]) { showToast('Selecciona un modelo existente o nuevo', true); return; }
-        color = document.getElementById('inColorExisting').value.trim();
-        if (!color) { showToast('Escribe o selecciona el color', true); return; }
+        if (!selectedKey || !uniqueModelsMap[selectedKey]) { showToast('En el Paso 1 selecciona un modelo', true); return; }
         const m = uniqueModelsMap[selectedKey];
         modelo = m.modelo; marca = m.marca; genero = m.genero; precio = m.precio;
-        const ec = m.colorImages[color.toLowerCase()];
-        existingImageUrl = (ec && ec.imagen) ? ec.imagen : (m.imagen || '');
       } else {
         marca = document.getElementById('inMarca').value.trim();
         modelo = document.getElementById('inModelo').value.trim();
         genero = document.getElementById('inGenero').value;
-        color = document.getElementById('inColorNew').value.trim();
-        precio = document.getElementById('inPrecio').value;
-        if (!marca || !modelo || !color || !precio) { showToast('Completa Marca, Modelo, Color y Precio', true); return; }
-        const ex = allItems.find(i => i.modelo.toLowerCase() === modelo.toLowerCase() && i.marca.toLowerCase() === marca.toLowerCase() && i.imagen);
-        existingImageUrl = ex ? ex.imagen : '';
+        precio = Number(document.getElementById('inPrecio').value) || 0;
+        if (!marca || !modelo || !precio) { showToast('Completa Marca, Modelo y Precio en el Paso 1', true); return; }
       }
 
-      const btn = document.getElementById('btnSaveProduct');
-      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+      const totalPares = variants.reduce((sum, v) => sum + v.stock, 0);
+      const newPhotosCount = entryColors.filter(c => Boolean(c.newFile)).length;
 
-      const sendToServer = async (imgData) => {
-        try {
-          const res = await apiPost({ action: 'addProductBatch', token: authToken, payload: { modelo, marca, genero, color, precio, variants, existingImageUrl, ...imgData } });
+      const summaryHtml = `
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${marca} ${modelo} (${genero})</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Precio venta:</span><strong class="text-brand-accent">$${Number(precio).toFixed(2)}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Colores:</span><strong class="text-slate-800 text-right">${entryColors.map(c => c.name).join(', ')}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Fotos nuevas a subir:</span><strong class="text-slate-800">${newPhotosCount}</strong></div>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-400 mb-1">Detalle (${variants.length} filas · ${totalPares} pares)</p>
+          <div class="space-y-1 max-h-32 overflow-y-auto text-xs">
+            ${variants.map(v => `<div class="flex justify-between"><span>${v.color} · Talla ${v.talla} cm</span><strong>+${v.stock} pares</strong></div>`).join('')}
+          </div>
+        </div>
+      `;
+
+      openOpConfirmModal({
+        title: 'Confirmar Entrada de Mercancía',
+        iconClass: 'fa-solid fa-truck-ramp-box text-emerald-400 text-lg',
+        summaryHtml,
+        onConfirm: async (updateProgress) => {
+          const colorImages = {};
+          const colorsWithNewFiles = entryColors.filter(c => Boolean(c.newFile));
+          let processed = 0;
+
+          for (const c of entryColors) {
+            if (c.newFile) {
+              processed++;
+              updateProgress(
+                15 + (processed / Math.max(1, colorsWithNewFiles.length)) * 35,
+                `Preparando foto ${processed} de ${colorsWithNewFiles.length}...`,
+                `Color: ${c.name}`
+              );
+              const b64 = await readFileAsBase64(c.newFile);
+              colorImages[c.name] = {
+                imageBase64: b64,
+                imageName: `${marca}_${modelo}_${c.name}_${Date.now()}.jpg`,
+                imageMimeType: c.newFile.type || 'image/jpeg',
+                existingImageUrl: c.existingImageUrl || ''
+              };
+            } else {
+              colorImages[c.name] = { existingImageUrl: c.existingImageUrl || '' };
+            }
+          }
+
+          updateProgress(60, 'Guardando inventario en Google Sheets...', `Procesando ${variants.length} filas...`);
+          const res = await apiPost({
+            action: 'addProductBatch',
+            token: authToken,
+            payload: { modelo, marca, genero, precio, variants, colorImages }
+          });
           if (!res.ok) throw new Error(res.error);
-          document.getElementById('addForm').reset(); clearSelectedPhoto(); resetBatchRows();
-          onDataLoaded(res.data); showToast(`¡Entrada registrada! (${variants.length} tallas)`);
-        } catch (err) { showToast(err.message, true); }
-        finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Registrar Entrada de Mercancía'; }
-      };
-
-      if (hasFile) {
-        const file = fileInput.files[0], reader = new FileReader();
-        reader.onload = evt => sendToServer({ imageBase64: evt.target.result.split(',')[1], imageName: `${marca}_${modelo}_${color}_${Date.now()}.jpg`, imageMimeType: file.type || 'image/jpeg' });
-        reader.readAsDataURL(file);
-      } else sendToServer({});
+          document.getElementById('addForm').reset();
+          entryColors = [];
+          renderSelectedEntryColors();
+          resetBatchRows();
+          onDataLoaded(res.data);
+          showToast(`¡Entrada registrada! (${totalPares} pares)`);
+        }
+      });
     }
 
+    // ================= VENTA RÁPIDA (CON MODAL DE RESUMEN Y PROGRESO) =================
     function openVisualSalePicker() { document.getElementById('pickerSearchInput').value = ''; renderVisualSalePickerGrid(); document.getElementById('visualSalePickerModal').classList.remove('hidden'); }
     function closeVisualSalePicker() { document.getElementById('visualSalePickerModal').classList.add('hidden'); }
 
@@ -1309,19 +1473,43 @@
       const q = parseInt(document.getElementById('saleQty').value) || 0, p = parseFloat(document.getElementById('saleUnitPrice').value) || 0;
       document.getElementById('saleTotalPreview').textContent = `$${(q * p).toFixed(2)}`;
     }
-    async function handleQuickSale(e) {
+
+    function handleQuickSale(e) {
       e.preventDefault();
       const id = document.getElementById('selectedSaleVariantId').value;
       if (!id) { showToast('Primero elige el zapato', true); openVisualSalePicker(); return; }
-      const btn = document.getElementById('btnConfirmSale'); btn.disabled = true;
-      try {
-        const res = await apiPost({ action: 'registerSale', token: authToken, id, qty: parseInt(document.getElementById('saleQty').value) || 1, customUnitPrice: parseFloat(document.getElementById('saleUnitPrice').value), note: document.getElementById('saleNote').value });
-        if (!res.ok) throw new Error(res.error);
-        document.getElementById('saleNote').value = ''; recentSales = res.data.recentSales || [];
-        clearSelectedSaleVariant(); onDataLoaded(res.data.catalog); showToast('¡Venta registrada!');
-      } catch (err) { showToast(err.message, true); }
-      finally { btn.disabled = false; }
+      const item = allItems.find(i => i.id === id);
+      const qty = parseInt(document.getElementById('saleQty').value) || 1;
+      const unitPrice = parseFloat(document.getElementById('saleUnitPrice').value) || 0;
+      const note = document.getElementById('saleNote').value.trim();
+      const total = qty * unitPrice;
+
+      const summaryHtml = `
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${item ? item.marca + ' ' + item.modelo : id}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Color / Talla:</span><strong class="text-slate-800">${item ? item.color + ' · ' + formatSizeWithInches(item.talla) : '-'}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Cantidad:</span><strong class="text-slate-900">${qty} ${qty === 1 ? 'par' : 'pares'}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Precio unit.:</span><span class="text-slate-800">$${unitPrice.toFixed(2)}</span></div>
+        <div class="flex justify-between gap-2 pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">Total a Cobrar:</span><strong class="text-base text-brand-accent">$${total.toFixed(2)}</strong></div>
+        ${note ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Cliente/Nota:</span><span class="text-slate-800 text-right">${note}</span></div>` : ''}
+      `;
+
+      openOpConfirmModal({
+        title: 'Confirmar Venta y Descontar Stock',
+        iconClass: 'fa-solid fa-cash-register text-emerald-400 text-lg',
+        summaryHtml,
+        onConfirm: async (updateProgress) => {
+          updateProgress(40, 'Registrando venta...', 'Descontando stock en Google Sheets...');
+          const res = await apiPost({ action: 'registerSale', token: authToken, id, qty, customUnitPrice: unitPrice, note });
+          if (!res.ok) throw new Error(res.error);
+          document.getElementById('saleNote').value = '';
+          recentSales = res.data.recentSales || [];
+          clearSelectedSaleVariant();
+          onDataLoaded(res.data.catalog);
+          showToast('¡Venta registrada!');
+        }
+      });
     }
+
     function renderRecentSales() {
       const box = document.getElementById('recentSalesList');
       if (!recentSales.length) { box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay ventas registradas.</p>'; return; }
@@ -1332,6 +1520,7 @@
         </div>
       `).join('');
     }
+
     function renderAdminTable() {
       const q = (document.getElementById('adminStockSearch').value || '').toLowerCase();
       const tbody = document.getElementById('adminTableBody');
