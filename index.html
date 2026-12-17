@@ -31,14 +31,19 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 pb-24 antialiased">
+<body class="text-slate-800 pb-28 antialiased">
 
   <!-- Notificación Toast Flotante -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[80] hidden transition-all duration-300 w-[90%] max-w-sm">
-    <div id="toastBox" class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center justify-center gap-2.5">
+  <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-[80] hidden transition-all duration-300 w-[90%] max-w-sm">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center justify-center gap-2.5">
       <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
       <span id="toastMsg">Listo</span>
     </div>
+  </div>
+
+  <!-- 1. BARRA DE ANUNCIOS SUPERIOR (TOP BAR) -->
+  <div id="topAnnouncementBar" class="bg-[#4F46E5] text-white text-[11px] sm:text-xs font-semibold py-2 px-4 text-center leading-snug">
+    <span id="topBarText">⚡ Envíos a todo el país • Atención inmediata por WhatsApp • Garantía de cambio de talla • Compra 100% segura</span>
   </div>
 
   <!-- MODAL DE CONFIRMACIÓN (RESUMEN) Y PROGRESO EN VIVO -->
@@ -48,22 +53,16 @@
         <i id="opModalIcon" class="fa-solid fa-clipboard-check text-emerald-400 text-lg"></i>
         <h3 id="opModalTitle" class="font-extrabold text-base">Confirmar Operación</h3>
       </div>
-
-      <!-- Vista 1: Resumen previo a confirmar -->
       <div id="opModalConfirmView" class="p-5 space-y-4">
         <p class="text-xs text-slate-500">Revisa el resumen antes de guardar los cambios:</p>
         <div id="opModalSummary" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm space-y-2 max-h-64 overflow-y-auto"></div>
         <div class="flex gap-2.5 pt-1">
-          <button type="button" onclick="closeOpModal()" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-            Cancelar
-          </button>
+          <button type="button" onclick="closeOpModal()" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
           <button type="button" id="opModalConfirmBtn" onclick="executePendingOp()" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-accent hover:opacity-90 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-check"></i> Confirmar y Guardar
           </button>
         </div>
       </div>
-
-      <!-- Vista 2: Progreso mientras se guarda -->
       <div id="opModalProgressView" class="hidden p-6 text-center space-y-4">
         <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
           <i id="opProgressSpinner" class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-accent"></i>
@@ -76,6 +75,37 @@
           <div id="opProgressBar" class="bg-brand-accent h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
         </div>
         <p id="opProgressPercent" class="text-xs font-extrabold text-slate-600">10%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INFORMATIVO (Cómo Comprar / Preguntas Frecuentes / Contacto) -->
+  <div id="infoModal" onclick="closeInfoModal()" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="infoModalTitle" class="text-lg font-extrabold text-slate-900">Información</h3>
+        <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="infoModalBody" class="text-sm text-slate-600 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CARRITO / BOLSA DE COMPRAS -->
+  <div id="cartModal" onclick="closeCartModal()" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-xs">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-bag-shopping text-[#a5b4fc]"></i> Tu Bolsa de Pedidos</h3>
+        <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="cartItemsList" class="p-4 overflow-y-auto flex-1 space-y-2.5 bg-slate-50"></div>
+      <div class="p-4 border-t border-slate-200 bg-white space-y-3 shrink-0">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-semibold text-slate-500">Total estimado:</span>
+          <strong id="cartTotalAmount" class="text-lg font-extrabold text-emerald-600">$0.00</strong>
+        </div>
+        <button type="button" onclick="sendCartToWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow-sm">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Enviar pedido por WhatsApp
+        </button>
       </div>
     </div>
   </div>
@@ -100,17 +130,11 @@
       <h3 class="text-center font-bold text-lg text-slate-900">Acceso Administrativo</h3>
       <p class="text-center text-xs text-slate-500 mt-1 mb-4">Inicia sesión como Dueño o Super Admin</p>
       <form onsubmit="submitPinLogin(event)" class="space-y-3">
-        <input type="text" id="loginUser" required placeholder="Usuario" autocomplete="username"
-               class="w-full text-sm font-semibold border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900">
-        <input type="password" id="loginPass" required placeholder="Contraseña" autocomplete="current-password"
-               class="w-full text-sm font-semibold border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900">
+        <input type="text" id="loginUser" required placeholder="Usuario" autocomplete="username" class="w-full text-sm font-semibold border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900">
+        <input type="password" id="loginPass" required placeholder="Contraseña" autocomplete="current-password" class="w-full text-sm font-semibold border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900">
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
-            Cancelar
-          </button>
-          <button type="submit" id="btnPinSubmit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-primary hover:opacity-90">
-            Entrar
-          </button>
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+          <button type="submit" id="btnPinSubmit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-primary hover:opacity-90">Entrar</button>
         </div>
       </form>
     </div>
@@ -121,46 +145,63 @@
     <div class="bg-white w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-brand-primary text-white shrink-0">
         <div>
-          <h3 class="font-bold text-base flex items-center gap-2">
-            <i class="fa-solid fa-shoe-prints text-emerald-400"></i> Selecciona el Calzado Vendido
-          </h3>
+          <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-shoe-prints text-emerald-400"></i> Selecciona el Calzado Vendido</h3>
           <p class="text-[11px] text-white/75">Toca el modelo, elige color y talla para cargar la venta</p>
         </div>
-        <button type="button" onclick="closeVisualSalePicker()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" onclick="closeVisualSalePicker()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-3 bg-slate-50 border-b border-slate-200 shrink-0">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="pickerSearchInput" oninput="renderVisualSalePickerGrid()"
-                 placeholder="Buscar modelo, marca o color..."
-                 class="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-slate-900">
+          <input type="text" id="pickerSearchInput" oninput="renderVisualSalePickerGrid()" placeholder="Buscar modelo, marca o color..." class="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-slate-900">
         </div>
       </div>
       <div id="visualSalePickerGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1 bg-slate-100/70"></div>
     </div>
   </div>
 
-  <!-- Header Principal (Dinámico por Tienda) -->
-  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+  <!-- 2. ENCABEZADO (HEADER) Y NAVEGACIÓN -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Izquierda: Logo + Título -->
+      <div class="flex items-center gap-2.5 min-w-0">
         <div id="brandLogoContainer" class="w-10 h-10 rounded-xl bg-brand-primary text-white flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
           <i class="fa-solid fa-shoe-prints"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="brandTitle" class="text-lg font-extrabold tracking-tight text-slate-900 leading-none truncate">Catálogo de Calzado</h1>
-          <p id="brandTagline" class="text-xs text-slate-500 mt-1 truncate">Elige tu talla y pide directo por WhatsApp</p>
+          <h1 id="brandTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none truncate">Catálogo de Calzado</h1>
+          <p id="brandTagline" class="text-[11px] text-slate-500 mt-0.5 truncate">Elige tu talla y pide directo por WhatsApp</p>
         </div>
       </div>
-      <div id="adminBadge" class="hidden flex items-center gap-2 shrink-0">
-        <span id="roleBadgeText" class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Modo Dueño
-        </span>
-        <button onclick="logoutAdmin()" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition">
-          Salir
+
+      <!-- Centro: Menú Horizontal -->
+      <nav class="hidden md:flex items-center gap-5 text-xs font-bold text-slate-600">
+        <a href="#catalogGrid" class="hover:text-[#4F46E5] transition">Catálogo</a>
+        <button type="button" onclick="openInfoModal('comoComprar')" class="hover:text-[#4F46E5] transition">Cómo Comprar</button>
+        <button type="button" onclick="openInfoModal('faq')" class="hover:text-[#4F46E5] transition">Preguntas Frecuentes</button>
+        <button type="button" onclick="openInfoModal('contacto')" class="hover:text-[#4F46E5] transition">Contacto</button>
+      </nav>
+
+      <!-- Derecha: Botón WhatsApp + Carrito + Badge Admin -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openGeneralWhatsApp()"
+                class="hidden sm:inline-flex items-center gap-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-400 px-3 py-1.5 rounded-full text-xs font-bold transition">
+          <i class="fa-brands fa-whatsapp text-sm text-[#25D366]"></i>
+          <span id="headerWaLabel">WhatsApp</span>
         </button>
+
+        <button type="button" onclick="openCartModal()" title="Ver bolsa de pedidos"
+                class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition">
+          <i class="fa-solid fa-bag-shopping text-sm"></i>
+          <span id="cartCountBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#4F46E5] text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+
+        <div id="adminBadge" class="hidden flex items-center gap-1.5">
+          <span id="roleBadgeText" class="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Dueño
+          </span>
+          <button onclick="logoutAdmin()" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-1.5 py-1 rounded-lg hover:bg-slate-100 transition">Salir</button>
+        </div>
       </div>
     </div>
   </header>
@@ -168,45 +209,29 @@
   <!-- Aviso de Tienda Suspendida o No Encontrada -->
   <div id="storeNoticeBanner" class="hidden max-w-md mx-auto px-4 py-16 text-center">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-      <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3">
-        <i class="fa-solid fa-store-slash text-2xl"></i>
-      </div>
+      <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-store-slash text-2xl"></i></div>
       <h2 id="noticeTitle" class="text-lg font-extrabold text-slate-900">Tienda no disponible</h2>
       <p id="noticeDesc" class="text-sm text-slate-500 mt-2">Este catálogo se encuentra temporalmente inactivo.</p>
     </div>
   </div>
 
-  <!-- ================= PANEL SUPER ADMIN (TÚ) ================= -->
+  <!-- ================= PANEL SUPER ADMIN ================= -->
   <section id="superAdminWorkspace" class="hidden max-w-6xl mx-auto px-4 pt-5">
     <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-extrabold flex items-center gap-2">
-            <i class="fa-solid fa-crown text-amber-400"></i> Panel Super Admin — Gestión de Zapaterías
-          </h2>
+          <h2 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-crown text-amber-400"></i> Panel Super Admin — Gestión de Zapaterías</h2>
           <p class="text-xs text-slate-300 mt-0.5">Crea nuevas tiendas, copia sus enlaces, activa/suspende o restablece claves.</p>
         </div>
-        <button onclick="loadSuperStores()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition">
-          <i class="fa-solid fa-rotate-right mr-1"></i> Actualizar
-        </button>
+        <button onclick="loadSuperStores()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-rotate-right mr-1"></i> Actualizar</button>
       </div>
-
       <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <h3 class="text-sm font-extrabold text-slate-900 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Registrar Nueva Zapatería</h3>
           <form onsubmit="handleCreateStore(event)" class="space-y-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">ID corto para el link (sin espacios)</label>
-              <input type="text" id="newStoreId" required placeholder="ej. zapateria-elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre de la Zapatería</label>
-              <input type="text" id="newStoreName" required placeholder="ej. Zapatería Elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">WhatsApp (código país + número, sin +)</label>
-              <input type="text" id="newStoreWa" required placeholder="ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-            </div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">ID corto para el link (sin espacios)</label><input type="text" id="newStoreId" required placeholder="ej. zapateria-elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold"></div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre de la Zapatería</label><input type="text" id="newStoreName" required placeholder="ej. Zapatería Elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">WhatsApp (código país + número, sin +)</label><input type="text" id="newStoreWa" required placeholder="ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
             <div class="grid grid-cols-2 gap-2">
               <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Usuario Dueño</label><input type="text" id="newStoreUser" required placeholder="ej. elena" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
               <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Clave Inicial</label><input type="text" id="newStorePass" required placeholder="mín. 4 caracteres" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
@@ -229,24 +254,11 @@
   <!-- ================= PANEL EXCLUSIVO DUEÑO ================= -->
   <section id="adminWorkspace" class="hidden max-w-6xl mx-auto px-4 pt-5">
     <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-
       <div class="bg-brand-primary px-3 pt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="switchAdminTab('pos')" id="tabBtn_pos"
-                class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-white text-slate-900 transition shrink-0">
-          <i class="fa-solid fa-cash-register text-brand-accent"></i> Registrar Venta
-        </button>
-        <button onclick="switchAdminTab('add')" id="tabBtn_add"
-                class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0">
-          <i class="fa-solid fa-truck-ramp-box"></i> Entrada de Mercancía
-        </button>
-        <button onclick="switchAdminTab('stock')" id="tabBtn_stock"
-                class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0">
-          <i class="fa-solid fa-boxes-stacked"></i> Inventario y Precios
-        </button>
-        <button onclick="switchAdminTab('settings')" id="tabBtn_settings"
-                class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0">
-          <i class="fa-solid fa-palette"></i> Marca y Ajustes
-        </button>
+        <button onclick="switchAdminTab('pos')" id="tabBtn_pos" class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-white text-slate-900 transition shrink-0"><i class="fa-solid fa-cash-register text-brand-accent"></i> Registrar Venta</button>
+        <button onclick="switchAdminTab('add')" id="tabBtn_add" class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0"><i class="fa-solid fa-truck-ramp-box"></i> Entrada de Mercancía</button>
+        <button onclick="switchAdminTab('stock')" id="tabBtn_stock" class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0"><i class="fa-solid fa-boxes-stacked"></i> Inventario y Precios</button>
+        <button onclick="switchAdminTab('settings')" id="tabBtn_settings" class="admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0"><i class="fa-solid fa-palette"></i> Marca y Ajustes</button>
       </div>
 
       <!-- TAB 1: POS -->
@@ -259,11 +271,8 @@
               <input type="hidden" id="selectedSaleVariantId" value="">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Calzado a Vender</label>
-                <button type="button" id="btnOpenPickerEmpty" onclick="openVisualSalePicker()"
-                        class="w-full bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center transition group">
-                  <div class="w-12 h-12 rounded-full bg-slate-100 text-brand-accent flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition">
-                    <i class="fa-solid fa-shoe-prints text-xl"></i>
-                  </div>
+                <button type="button" id="btnOpenPickerEmpty" onclick="openVisualSalePicker()" class="w-full bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center transition group">
+                  <div class="w-12 h-12 rounded-full bg-slate-100 text-brand-accent flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition"><i class="fa-solid fa-shoe-prints text-xl"></i></div>
                   <p class="text-sm font-extrabold text-slate-800">Toca aquí para elegir el zapato</p>
                   <p class="text-xs text-slate-400 mt-0.5">Verás fotos, colores y tallas disponibles</p>
                 </button>
@@ -278,9 +287,7 @@
                     </div>
                     <p id="salePreviewStock" class="text-[11px] text-slate-500 mt-1">Disponibles: 0</p>
                   </div>
-                  <button type="button" onclick="openVisualSalePicker()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl shrink-0 transition">
-                    Cambiar
-                  </button>
+                  <button type="button" onclick="openVisualSalePicker()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl shrink-0 transition">Cambiar</button>
                 </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -292,67 +299,34 @@
                     <button type="button" onclick="adjustSaleQty(1)" class="px-3.5 py-2 text-slate-600 hover:bg-slate-100 font-bold">+</button>
                   </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">3. Precio Unit. ($)</label>
-                  <input type="number" step="0.01" id="saleUnitPrice" oninput="updateSaleTotalPreview()" required placeholder="0.00"
-                         class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none">
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Total a Cobrar</label>
-                  <div id="saleTotalPreview" class="w-full bg-slate-100 border border-slate-200 text-brand-accent rounded-xl px-3 py-2 text-sm font-extrabold text-center">$0.00</div>
-                </div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">3. Precio Unit. ($)</label><input type="number" step="0.01" id="saleUnitPrice" oninput="updateSaleTotalPreview()" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none"></div>
+                <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-slate-700 mb-1">Total a Cobrar</label><div id="saleTotalPreview" class="w-full bg-slate-100 border border-slate-200 text-brand-accent rounded-xl px-3 py-2 text-sm font-extrabold text-center">$0.00</div></div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">4. Nombre del Cliente / Nota</label>
-                <input type="text" id="saleNote" placeholder="Ej. María Pérez - Pago Móvil"
-                       class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none">
-              </div>
-              <button type="submit" id="btnConfirmSale"
-                      class="w-full bg-brand-accent hover:opacity-90 text-white font-bold py-3.5 px-5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check-circle"></i> Confirmar Venta y Descontar Stock
-              </button>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">4. Nombre del Cliente / Nota</label><input type="text" id="saleNote" placeholder="Ej. María Pérez - Pago Móvil" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none"></div>
+              <button type="submit" id="btnConfirmSale" class="w-full bg-brand-accent hover:opacity-90 text-white font-bold py-3.5 px-5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-check-circle"></i> Confirmar Venta y Descontar Stock</button>
             </form>
           </div>
           <div class="lg:col-span-5 flex flex-col">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-extrabold text-slate-800"><i class="fa-solid fa-clock-rotate-left text-slate-400 mr-1"></i> Últimas Ventas</h3>
-              <span class="text-[11px] text-slate-400">Hoja "Ventas"</span>
-            </div>
-            <div id="recentSalesList" class="flex-1 bg-slate-50 rounded-xl border border-slate-200/80 p-3 space-y-2 max-h-96 overflow-y-auto">
-              <p class="text-xs text-slate-400 text-center py-8">Aún no hay ventas registradas.</p>
-            </div>
+            <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold text-slate-800"><i class="fa-solid fa-clock-rotate-left text-slate-400 mr-1"></i> Últimas Ventas</h3><span class="text-[11px] text-slate-400">Hoja "Ventas"</span></div>
+            <div id="recentSalesList" class="flex-1 bg-slate-50 rounded-xl border border-slate-200/80 p-3 space-y-2 max-h-96 overflow-y-auto"><p class="text-xs text-slate-400 text-center py-8">Aún no hay ventas registradas.</p></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: ENTRADA DE MERCANCÍA (NUEVO FLUJO MULTI-COLOR: 1. MODELO -> 2. COLORES Y FOTOS -> 3. TALLAS/CANT/COLOR) -->
+      <!-- TAB 2: ENTRADA DE MERCANCÍA MULTI-COLOR -->
       <div id="adminTab_add" class="hidden p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Entrada de Mercancía (Multi-Color)</h2>
-            <p class="text-xs text-slate-500">1. Elige el modelo · 2. Agrega los colores y fotos · 3. Registra tallas y cantidades.</p>
-          </div>
+          <div><h2 class="text-base font-extrabold text-slate-900">Entrada de Mercancía (Multi-Color)</h2><p class="text-xs text-slate-500">1. Elige el modelo · 2. Agrega los colores y fotos · 3. Registra tallas y cantidades.</p></div>
           <span id="batchTotalPairsBadge" class="bg-brand-primary text-white text-xs font-bold px-3 py-1.5 rounded-full">Total: 0 pares</span>
         </div>
-
         <form id="addForm" onsubmit="handleAddProductBatch(event)" class="space-y-5">
-          <!-- Input oculto reutilizable para capturar foto de cualquier color -->
           <input type="file" id="colorPhotoFileInput" accept="image/*" onchange="onColorPhotoPicked(event)" class="hidden">
-
-          <!-- PASO 1: SELECCIONAR MODELO -->
           <div id="existingModelSection" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] mr-1">1</span>
-                Selecciona el Modelo
-              </label>
-              <button type="button" onclick="toggleNewModelMode(true)" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs">
-                <i class="fa-solid fa-plus"></i> Registrar Modelo Nuevo
-              </button>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide"><span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] mr-1">1</span> Selecciona el Modelo</label>
+              <button type="button" onclick="toggleNewModelMode(true)" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs"><i class="fa-solid fa-plus"></i> Registrar Modelo Nuevo</button>
             </div>
-            <select id="existingModelSelect" onchange="onExistingModelChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
-              <option value="">-- Elige un modelo ya registrado --</option>
-            </select>
+            <select id="existingModelSelect" onchange="onExistingModelChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none"><option value="">-- Elige un modelo ya registrado --</option></select>
             <div id="existingModelSummaryCard" class="hidden bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3.5">
               <img id="existPreviewImg" src="" alt="Modelo" class="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0">
               <div class="flex-1 min-w-0">
@@ -365,82 +339,33 @@
 
           <div id="newModelSection" class="hidden bg-amber-50/50 p-4 rounded-xl border border-amber-300/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-3">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">1</span>
-                  Datos del Modelo Nuevo
-                </h3>
-                <p class="text-[11px] text-slate-500">Los colores y fotos los agregarás en el Paso 2.</p>
-              </div>
-              <button type="button" id="btnBackToExisting" onclick="toggleNewModelMode(false)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-arrow-left"></i> Usar modelo existente
-              </button>
+              <div><h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">1</span> Datos del Modelo Nuevo</h3><p class="text-[11px] text-slate-500">Los colores y fotos los agregarás en el Paso 2.</p></div>
+              <button type="button" id="btnBackToExisting" onclick="toggleNewModelMode(false)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition"><i class="fa-solid fa-arrow-left"></i> Usar modelo existente</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Marca</label><input type="text" id="inMarca" placeholder="Ej. Nike" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Modelo</label><input type="text" id="inModelo" placeholder="Ej. Air Force 1" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"></div>
-              <div><label class="block text-xs font-bold text-slate-700 mb-1">Género</label>
-                <select id="inGenero" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                  <option value="Caballero">Caballero</option><option value="Dama">Dama</option><option value="Unisex">Unisex</option><option value="Niños">Niños</option>
-                </select>
-              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Género</label><select id="inGenero" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="Caballero">Caballero</option><option value="Dama">Dama</option><option value="Unisex">Unisex</option><option value="Niños">Niños</option></select></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Precio Venta USD ($)</label><input type="number" step="0.01" id="inPrecio" placeholder="Ej. 45.00" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></div>
             </div>
           </div>
 
-          <!-- PASO 2: SELECCIONAR COLORES QUE LLEGARON (Y FOTOS) -->
           <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3.5">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">2</span>
-                Colores que llegaron en esta entrada
-              </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Selecciona los colores existentes o escribe nuevos. Si un color no tiene foto, te pedirá subirla aquí mismo.</p>
-            </div>
-
-            <!-- Píldoras de colores ya registrados para el modelo -->
-            <div id="existingColorsPillsWrap" class="hidden">
-              <span class="text-[11px] font-bold text-slate-500 block mb-1.5">Colores registrados de este modelo (toca para agregar):</span>
-              <div id="existingColorsPills" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- Input para agregar color nuevo -->
+            <div><h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">2</span> Colores que llegaron en esta entrada</h3><p class="text-[11px] text-slate-500 mt-0.5">Selecciona los colores existentes o escribe nuevos. Si un color no tiene foto, te pedirá subirla aquí mismo.</p></div>
+            <div id="existingColorsPillsWrap" class="hidden"><span class="text-[11px] font-bold text-slate-500 block mb-1.5">Colores registrados (toca para agregar):</span><div id="existingColorsPills" class="flex flex-wrap gap-1.5"></div></div>
             <div class="flex gap-2">
-              <input type="text" id="newColorEntryInput" placeholder="Escribe un color (ej. Blanco, Negro, Rojo...)"
-                     onkeydown="if(event.key==='Enter'){event.preventDefault();addEntryColorFromInput();}"
-                     class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold focus:bg-white focus:outline-none">
-              <button type="button" onclick="addEntryColorFromInput()"
-                      class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition">
-                <i class="fa-solid fa-plus mr-1"></i> Agregar Color
-              </button>
+              <input type="text" id="newColorEntryInput" placeholder="Escribe un color (ej. Blanco, Negro, Rojo...)" onkeydown="if(event.key==='Enter'){event.preventDefault();addEntryColorFromInput();}" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold focus:bg-white focus:outline-none">
+              <button type="button" onclick="addEntryColorFromInput()" class="bg-brand-primary hover:opacity-90 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition"><i class="fa-solid fa-plus mr-1"></i> Agregar Color</button>
             </div>
-
-            <!-- Lista de tarjetas de colores seleccionados (con estado de foto) -->
-            <div id="selectedEntryColorsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p>
-            </div>
+            <div id="selectedEntryColorsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p></div>
           </div>
 
-          <!-- PASO 3: TALLAS, CANTIDAD Y COLOR -->
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">3</span>
-                  Tallas, Cantidades y Color
-                </h3>
-                <p class="text-[11px] text-slate-500">Asigna cada talla recibida al color correspondiente</p>
-              </div>
-              <button type="button" onclick="addBatchSizeRow()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-plus"></i> Agregar fila
-              </button>
+              <div><h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><span class="bg-brand-primary text-white rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px]">3</span> Tallas, Cantidades y Color</h3><p class="text-[11px] text-slate-500">Asigna cada talla recibida al color correspondiente</p></div>
+              <button type="button" onclick="addBatchSizeRow()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition"><i class="fa-solid fa-plus"></i> Agregar fila</button>
             </div>
-            <div class="grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-slate-400 px-1 mb-1.5">
-              <div class="col-span-5">Color</div>
-              <div class="col-span-3">Talla (cm)</div>
-              <div class="col-span-3">Cant.</div>
-              <div class="col-span-1 text-right"><i class="fa-solid fa-trash-can"></i></div>
-            </div>
+            <div class="grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-slate-400 px-1 mb-1.5"><div class="col-span-5">Color</div><div class="col-span-3">Talla (cm)</div><div class="col-span-3">Cant.</div><div class="col-span-1 text-right"><i class="fa-solid fa-trash-can"></i></div></div>
             <div id="batchRowsContainer" class="space-y-2"></div>
             <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] text-slate-400 font-semibold mr-1">Añadir talla rápida:</span>
@@ -453,16 +378,11 @@
               <button type="button" onclick="quickAddSizePreset(43)" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold text-slate-700">+43</button>
             </div>
           </div>
-
-          <div class="flex justify-end">
-            <button type="submit" id="btnSaveProduct" class="w-full sm:w-auto bg-brand-primary hover:opacity-90 text-white font-bold px-7 py-3.5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Registrar Entrada de Mercancía
-            </button>
-          </div>
+          <div class="flex justify-end"><button type="submit" id="btnSaveProduct" class="w-full sm:w-auto bg-brand-primary hover:opacity-90 text-white font-bold px-7 py-3.5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-cloud-arrow-up"></i> Registrar Entrada de Mercancía</button></div>
         </form>
       </div>
 
-      <!-- TAB 3: CONTROL RÁPIDO DE INVENTARIO -->
+      <!-- TAB 3: INVENTARIO Y PRECIOS -->
       <div id="adminTab_stock" class="hidden p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div><h2 class="text-base font-extrabold text-slate-900">Edición Rápida de Precios y Stock</h2><p class="text-xs text-slate-500">Modifica cualquier valor y pulsa el botón de guardar</p></div>
@@ -470,23 +390,25 @@
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left text-sm">
-            <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase tracking-wider">
-              <tr><th class="p-3">Modelo</th><th class="p-3">Variante</th><th class="p-3">Precio ($)</th><th class="p-3">Stock</th><th class="p-3 text-right">Acciones</th></tr>
-            </thead>
+            <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase tracking-wider"><tr><th class="p-3">Modelo</th><th class="p-3">Variante</th><th class="p-3">Precio ($)</th><th class="p-3">Stock</th><th class="p-3 text-right">Acciones</th></tr></thead>
             <tbody id="adminTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TAB 4: MARCA Y AJUSTES -->
+      <!-- TAB 4: MARCA Y AJUSTES (INCLUYE BARRA DE ANUNCIOS SUPERIOR EDITABLE) -->
       <div id="adminTab_settings" class="hidden p-4 sm:p-5">
         <div class="max-w-xl bg-slate-50 p-5 rounded-xl border border-slate-200/80">
           <h2 class="text-base font-extrabold text-slate-900 mb-1">Personalización de Marca y Ajustes</h2>
-          <p class="text-xs text-slate-500 mb-4">Cambia el nombre, logo y colores de tu tienda al instante, sin tocar código.</p>
+          <p class="text-xs text-slate-500 mb-4">Cambia el nombre, logo, colores y la barra de anuncios superior al instante.</p>
           <form onsubmit="handleSaveSettings(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu Tienda</label><input type="text" id="cfgNombre" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Eslogan / Subtítulo</label><input type="text" id="cfgEslogan" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Texto de la Barra de Anuncios Superior (Top Bar)</label>
+              <input type="text" id="cfgTopBar" placeholder="⚡ Envíos a todo el país • Atención inmediata por WhatsApp..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold">
             </div>
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -506,36 +428,45 @@
               <div><label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp (código país + número, sin +)</label><input type="text" id="cfgWhatsapp" required placeholder="Ej. 584121234567" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold"></div>
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Nueva Contraseña (opcional)</label><input type="password" id="cfgNewPass" placeholder="Dejar en blanco para no cambiar" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></div>
             </div>
-            <button type="submit" id="btnSaveSettings" class="w-full bg-brand-primary hover:opacity-90 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-floppy-disk"></i> Guardar Marca y Ajustes
-            </button>
+            <button type="submit" id="btnSaveSettings" class="w-full bg-brand-primary hover:opacity-90 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Guardar Marca y Ajustes</button>
           </form>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ================= BARRA DE FILTROS CLIENTE ================= -->
+  <!-- 3. FILTROS Y BARRA DE BÚSQUEDA -->
   <section id="clientFiltersSection" class="max-w-6xl mx-auto px-4 mt-5 space-y-3">
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="genderPills">
-      <button onclick="setGenderFilter('')" data-gender="" class="gender-pill px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary text-white shadow-xs transition shrink-0">Todos</button>
-      <button onclick="setGenderFilter('Caballero')" data-gender="Caballero" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">Caballero</button>
-      <button onclick="setGenderFilter('Dama')" data-gender="Dama" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">Dama</button>
-      <button onclick="setGenderFilter('Unisex')" data-gender="Unisex" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">Unisex</button>
-      <button onclick="setGenderFilter('Niños')" data-gender="Niños" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">Niños</button>
+    <!-- Botones de Categoría con iconos/emojis -->
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="genderPills">
+        <button onclick="setGenderFilter('')" data-gender="" class="gender-pill px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary text-white shadow-xs transition shrink-0">✨ Todos</button>
+        <button onclick="setGenderFilter('Caballero')" data-gender="Caballero" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">👨 Caballero</button>
+        <button onclick="setGenderFilter('Dama')" data-gender="Dama" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">👩 Dama</button>
+        <button onclick="setGenderFilter('Unisex')" data-gender="Unisex" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">🧑 Unisex</button>
+        <button onclick="setGenderFilter('Niños')" data-gender="Niños" class="gender-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition shrink-0">🧒 Niños</button>
+      </div>
+      <p id="catalogCountText" class="text-xs font-semibold text-slate-500 ml-auto shrink-0">Mostrando 0 calzados disponibles</p>
     </div>
 
-    <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-      <div class="relative">
+    <!-- Barra de filtros con buscador más ancho + marca + talla + ordenar por -->
+    <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+      <div class="relative lg:col-span-5">
         <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Buscar modelo o marca..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:bg-white focus:outline-none transition">
+        <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Buscar modelo, marca o color..."
+               class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:bg-white focus:outline-none focus:border-slate-400 transition">
       </div>
-      <select id="filterBrand" onchange="renderCatalog()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
+      <select id="filterBrand" onchange="renderCatalog()" class="lg:col-span-2 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
         <option value="">Todas las marcas</option>
       </select>
-      <select id="filterSize" onchange="renderCatalog()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
-        <option value="">Todas las tallas (cm / pulg)</option>
+      <select id="filterSize" onchange="renderCatalog()" class="lg:col-span-2 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
+        <option value="">Tallas (cm / EU)</option>
+      </select>
+      <select id="filterSort" onchange="renderCatalog()" class="lg:col-span-3 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none">
+        <option value="popular">Ordenar por: Más populares</option>
+        <option value="price_asc">Precio: Menor a mayor</option>
+        <option value="price_desc">Precio: Mayor a menor</option>
+        <option value="stock_desc">Mayor disponibilidad</option>
       </select>
     </div>
   </section>
@@ -548,13 +479,25 @@
     <p class="text-sm font-medium text-slate-500">Cargando catálogo disponible...</p>
   </div>
 
-  <!-- Grilla del Catálogo -->
-  <main id="catalogGrid" class="max-w-6xl mx-auto px-4 mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></main>
+  <!-- 4. CUADRÍCULA DE PRODUCTOS (GRID DE 3 COLUMNAS) -->
+  <main id="catalogGrid" class="max-w-6xl mx-auto px-4 mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
 
-  <!-- Botón Discreto de Acceso Administrativo -->
+  <!-- Botón Discreto de Acceso Administrativo (esquina inferior izquierda) -->
   <button onclick="openPinModal()" title="Acceso Administrativo"
-          class="fixed bottom-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-slate-900 text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center shadow-md transition z-40">
+          class="fixed bottom-4 left-4 w-9 h-9 rounded-full bg-white/90 hover:bg-slate-900 text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center shadow-sm transition z-40">
     <i class="fa-solid fa-lock text-xs"></i>
+  </button>
+
+  <!-- 5. WIDGET FLOTANTE WHATSAPP (esquina inferior derecha) -->
+  <button type="button" onclick="openGeneralWhatsApp()"
+          class="fixed bottom-4 right-4 bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 shadow-[0_8px_24px_rgba(15,23,42,0.14)] rounded-full px-4 py-2.5 flex items-center gap-2.5 transition z-40 group">
+    <span class="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+      <i class="fa-brands fa-whatsapp text-lg"></i>
+    </span>
+    <span class="text-xs font-extrabold leading-tight text-left">
+      <span class="block text-slate-900">¿Ayuda con tu talla?</span>
+      <span class="block text-emerald-600 font-semibold">Chatea con nosotros</span>
+    </span>
   </button>
 
   <script>
@@ -562,12 +505,15 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbwm_jBqzVfcuvpdwapbg8e62brzrG70PVpoW9hTmHk8d2QldyCoJL_LmnFlz0YKxWYvjA/exec';
     // ===========================================================================
 
+    const DEFAULT_TOP_BAR = '⚡ Envíos a todo el país • Atención inmediata por WhatsApp • Garantía de cambio de talla • Compra 100% segura';
     const urlParams = new URLSearchParams(window.location.search);
     const CURRENT_STORE_ID = (urlParams.get('tienda') || 'default').trim().toLowerCase();
+    const TOP_BAR_STORAGE_KEY = 'shoes_topbar_' + CURRENT_STORE_ID;
 
     let currentStore = null;
     let allItems = [];
     let recentSales = [];
+    let cartItems = [];
     let isAdmin = false;
     let userRole = '';
     let authToken = '';
@@ -576,13 +522,8 @@
     let pickerSelections = {};
     let isNewModelMode = false;
     let uniqueModelsMap = {};
-
-    // Estado del nuevo flujo multi-color de Entrada de Mercancía
-    // entryColors = [{ name: 'Blanco', existingImageUrl: '', newFile: null, previewUrl: '' }]
     let entryColors = [];
     let pendingPhotoColorIndex = -1;
-
-    // Estado del modal de resumen + progreso
     let pendingOpAction = null;
     let progressTimer = null;
 
@@ -601,6 +542,147 @@
       return await res.json();
     }
 
+    function getSavedTopBarText(store) {
+      if (store && store.topBarText) return store.topBarText;
+      return localStorage.getItem(TOP_BAR_STORAGE_KEY) || DEFAULT_TOP_BAR;
+    }
+
+    function applyBrandTheme(store) {
+      if (!store) return;
+      currentStore = store;
+      document.title = store.nombre || 'Catálogo de Calzado';
+      document.getElementById('brandTitle').textContent = store.nombre || 'Catálogo de Calzado';
+      document.getElementById('brandTagline').textContent = store.eslogan || 'Elige tu talla y pide directo por WhatsApp';
+      document.getElementById('topBarText').textContent = getSavedTopBarText(store);
+
+      const waLabel = document.getElementById('headerWaLabel');
+      if (store.whatsapp) waLabel.textContent = `WhatsApp: ${store.whatsapp}`;
+      else waLabel.textContent = 'WhatsApp';
+
+      if (store.colorPrincipal) document.documentElement.style.setProperty('--brand-primary', store.colorPrincipal);
+      if (store.colorAcento) document.documentElement.style.setProperty('--brand-accent', store.colorAcento);
+      const logoBox = document.getElementById('brandLogoContainer');
+      logoBox.innerHTML = store.logoUrl
+        ? `<img src="${store.logoUrl}" alt="${store.nombre}" class="w-full h-full object-cover">`
+        : `<i class="fa-solid fa-shoe-prints"></i>`;
+    }
+
+    // ---------- Modales Informativos ----------
+    function openInfoModal(type) {
+      const title = document.getElementById('infoModalTitle');
+      const body = document.getElementById('infoModalBody');
+      if (type === 'comoComprar') {
+        title.textContent = 'Cómo Comprar';
+        body.innerHTML = `
+          <p><strong>1. Elige tu modelo:</strong> Filtra por categoría, marca o talla en cm/EU.</p>
+          <p><strong>2. Selecciona color y talla:</strong> Verifica en la tarjeta que diga <em>✓ En Stock</em>.</p>
+          <p><strong>3. Pide por WhatsApp:</strong> Toca el botón verde <em>Pedir por WhatsApp</em> o agrégalo a tu bolsa para enviar varios pares juntos.</p>
+          <p><strong>4. Coordina pago y envío:</strong> Te confirmamos al instante.</p>
+        `;
+      } else if (type === 'faq') {
+        title.textContent = 'Preguntas Frecuentes';
+        body.innerHTML = `
+          <p><strong>¿Cómo sé cuál es mi talla?</strong><br>Mide tu pie en centímetros desde el talón hasta la punta del dedo más largo y elige la equivalencia en la tarjeta.</p>
+          <p><strong>¿Tienen garantía de cambio?</strong><br>Sí, contamos con garantía de cambio de talla sujeto a disponibilidad.</p>
+          <p><strong>¿Hacen envíos?</strong><br>Realizamos envíos a todo el país y entregas coordinadas.</p>
+        `;
+      } else {
+        title.textContent = 'Contacto';
+        const storeName = (currentStore && currentStore.nombre) ? currentStore.nombre : 'nuestra tienda';
+        body.innerHTML = `
+          <p>Atención directa para pedidos, disponibilidad y asesoría de tallas en <strong>${storeName}</strong>.</p>
+          <button type="button" onclick="openGeneralWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-lg"></i> Escribir por WhatsApp
+          </button>
+        `;
+      }
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+    function closeInfoModal() { document.getElementById('infoModal').classList.add('hidden'); }
+
+    // ---------- Carrito / Bolsa de Pedidos ----------
+    function addToCart(variantId) {
+      const item = allItems.find(i => i.id === variantId);
+      if (!item || item.stock <= 0) return;
+      const existing = cartItems.find(c => c.id === variantId);
+      if (existing) {
+        if (existing.qty < item.stock) existing.qty++;
+        else { showToast(`Solo quedan ${item.stock} pares disponibles`, true); return; }
+      } else {
+        cartItems.push({ id: item.id, marca: item.marca, modelo: item.modelo, color: item.color, talla: item.talla, precio: item.precio, imagen: item.imagen, qty: 1 });
+      }
+      updateCartBadge();
+      showToast('Agregado a tu bolsa');
+    }
+
+    function removeFromCart(idx) {
+      cartItems.splice(idx, 1);
+      updateCartBadge();
+      renderCartModal();
+    }
+
+    function updateCartBadge() {
+      const total = cartItems.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById('cartCountBadge').textContent = total;
+    }
+
+    function openCartModal() { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); }
+    function closeCartModal() { document.getElementById('cartModal').classList.add('hidden'); }
+
+    function renderCartModal() {
+      const box = document.getElementById('cartItemsList');
+      const totalEl = document.getElementById('cartTotalAmount');
+      if (!cartItems.length) {
+        box.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm"><i class="fa-solid fa-bag-shopping text-3xl mb-2 opacity-40 block"></i>Tu bolsa está vacía.</div>`;
+        totalEl.textContent = '$0.00';
+        return;
+      }
+      let total = 0;
+      box.innerHTML = cartItems.map((c, idx) => {
+        total += c.precio * c.qty;
+        return `
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-3">
+            <img src="${c.imagen || 'https://via.placeholder.com/100'}" class="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${c.marca} ${c.modelo}</p>
+              <p class="text-[11px] text-slate-500">${c.color} · ${c.talla} cm · Cant: ${c.qty}</p>
+              <p class="text-xs font-extrabold text-emerald-600">$${(c.precio * c.qty).toFixed(2)}</p>
+            </div>
+            <button onclick="removeFromCart(${idx})" class="text-slate-400 hover:text-rose-600 p-1.5"><i class="fa-solid fa-trash-can text-xs"></i></button>
+          </div>`;
+      }).join('');
+      totalEl.textContent = `$${total.toFixed(2)}`;
+    }
+
+    async function sendCartToWhatsApp() {
+      if (!cartItems.length) { showToast('Tu bolsa está vacía', true); return; }
+      const firstId = cartItems[0].id;
+      const waUrlRes = await apiGet({ action: 'whatsappLink', id: firstId });
+      if (!waUrlRes.ok) { showToast(waUrlRes.error || 'No se pudo abrir WhatsApp', true); return; }
+      const phoneMatch = waUrlRes.url.match(/wa\.me\/(\d+)/);
+      const phone = phoneMatch ? phoneMatch[1] : '';
+      const storeName = (currentStore && currentStore.nombre) ? currentStore.nombre : 'la tienda';
+      let total = 0;
+      const lines = cartItems.map(c => {
+        total += c.precio * c.qty;
+        return `• ${c.qty}x ${c.marca} ${c.modelo} (${c.color}, ${c.talla} cm) — $${(c.precio * c.qty).toFixed(2)}`;
+      }).join('\n');
+      const msg = `Hola! Quiero hacer este pedido en *${storeName}*:\n${lines}\n\n💵 *Total estimado:* $${total.toFixed(2)}\n¿Tienen disponibilidad?`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    async function openGeneralWhatsApp() {
+      const anyItem = allItems.find(i => i.stock > 0) || allItems[0];
+      if (!anyItem) { showToast('Aún no hay productos para consultar', true); return; }
+      const waUrlRes = await apiGet({ action: 'whatsappLink', id: anyItem.id });
+      if (!waUrlRes.ok) { showToast(waUrlRes.error || 'No se pudo abrir WhatsApp', true); return; }
+      const phoneMatch = waUrlRes.url.match(/wa\.me\/(\d+)/);
+      const phone = phoneMatch ? phoneMatch[1] : '';
+      const storeName = (currentStore && currentStore.nombre) ? currentStore.nombre : 'la tienda';
+      const msg = `Hola! Quisiera ayuda para elegir mi talla en *${storeName}*.`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
     // ---------- MODAL DE CONFIRMACIÓN Y PROGRESO ----------
     function openOpConfirmModal({ title, summaryHtml, iconClass, onConfirm }) {
       pendingOpAction = onConfirm;
@@ -611,13 +693,7 @@
       document.getElementById('opModalProgressView').classList.add('hidden');
       document.getElementById('opModal').classList.remove('hidden');
     }
-
-    function closeOpModal() {
-      clearInterval(progressTimer);
-      pendingOpAction = null;
-      document.getElementById('opModal').classList.add('hidden');
-    }
-
+    function closeOpModal() { clearInterval(progressTimer); pendingOpAction = null; document.getElementById('opModal').classList.add('hidden'); }
     function setOpProgress(percent, label, detail) {
       const pct = Math.min(100, Math.max(0, Math.round(percent)));
       document.getElementById('opProgressBar').style.width = pct + '%';
@@ -625,7 +701,6 @@
       if (label) document.getElementById('opProgressLabel').textContent = label;
       if (detail) document.getElementById('opProgressDetail').textContent = detail;
     }
-
     async function executePendingOp() {
       if (!pendingOpAction) return;
       const fn = pendingOpAction;
@@ -633,22 +708,15 @@
       document.getElementById('opModalProgressView').classList.remove('hidden');
       document.getElementById('opProgressSpinner').className = 'fa-solid fa-circle-notch fa-spin text-2xl text-brand-accent';
       setOpProgress(15, 'Iniciando operación...', 'Preparando datos para enviar...');
-
       let currentPct = 15;
       clearInterval(progressTimer);
       progressTimer = setInterval(() => {
         if (currentPct < 88) {
           currentPct += Math.random() * 8;
           if (currentPct > 88) currentPct = 88;
-          const stageLabel = currentPct < 45
-            ? 'Enviando datos al servidor...'
-            : currentPct < 75
-              ? 'Guardando cambios en Google Sheets...'
-              : 'Actualizando catálogo...';
-          setOpProgress(currentPct, stageLabel, 'Esto tomará solo unos segundos.');
+          setOpProgress(currentPct, currentPct < 45 ? 'Enviando datos al servidor...' : currentPct < 75 ? 'Guardando en Google Sheets...' : 'Actualizando catálogo...', 'Esto tomará solo unos segundos.');
         }
       }, 450);
-
       try {
         await fn(setOpProgress);
         clearInterval(progressTimer);
@@ -656,37 +724,22 @@
         setOpProgress(100, '¡Operación completada!', 'Los cambios se guardaron correctamente.');
         setTimeout(() => closeOpModal(), 900);
       } catch (err) {
-        clearInterval(progressTimer);
-        closeOpModal();
+        clearInterval(progressTimer); closeOpModal();
         showToast(err.message || 'Ocurrió un error al guardar', true);
       }
     }
 
-    function applyBrandTheme(store) {
-      if (!store) return;
-      currentStore = store;
-      document.title = store.nombre || 'Catálogo de Calzado';
-      document.getElementById('brandTitle').textContent = store.nombre || 'Catálogo de Calzado';
-      document.getElementById('brandTagline').textContent = store.eslogan || 'Elige tu talla y pide directo por WhatsApp';
-      if (store.colorPrincipal) document.documentElement.style.setProperty('--brand-primary', store.colorPrincipal);
-      if (store.colorAcento) document.documentElement.style.setProperty('--brand-accent', store.colorAcento);
-      const logoBox = document.getElementById('brandLogoContainer');
-      logoBox.innerHTML = store.logoUrl
-        ? `<img src="${store.logoUrl}" alt="${store.nombre}" class="w-full h-full object-cover">`
-        : `<i class="fa-solid fa-shoe-prints"></i>`;
-    }
-
-    function formatSizeWithInches(val) {
+    function formatSizeWithEU(val) {
       const num = parseFloat(val);
       if (isNaN(num)) return val;
-      return `${val} cm (${(num / 2.54).toFixed(1)}")`;
+      const eu = Math.round(num * 1.5 + 1.5);
+      return `${val} cm / EU ${eu}`;
     }
 
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
-      const icon = document.getElementById('toastIcon');
       document.getElementById('toastMsg').textContent = msg;
-      icon.className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
+      document.getElementById('toastIcon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
@@ -700,6 +753,7 @@
     function closeImageModal() { document.getElementById('imageModal').classList.add('hidden'); }
 
     window.onload = function() {
+      document.getElementById('topBarText').textContent = getSavedTopBarText(null);
       resetBatchRows();
       loadData();
     };
@@ -751,12 +805,8 @@
         const res = await apiGet({ action: 'whatsappLink', id: variantId });
         if (!res.ok) throw new Error(res.error || 'No se pudo generar el enlace');
         window.open(res.url, '_blank');
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-      }
+      } catch (err) { showToast(err.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = originalHtml; }
     }
 
     function setGenderFilter(gender) {
@@ -778,37 +828,55 @@
       const brands = [...new Set(availableItems.map(i => i.marca).filter(Boolean))].sort();
       const sizes = [...new Set(availableItems.map(i => i.talla).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
       brandSelect.innerHTML = '<option value="">Todas las marcas</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
-      sizeSelect.innerHTML = '<option value="">Todas las tallas (cm / pulg)</option>' + sizes.map(s => `<option value="${s}">${formatSizeWithInches(s)}</option>`).join('');
+      sizeSelect.innerHTML = '<option value="">Tallas (cm / EU)</option>' + sizes.map(s => `<option value="${s}">${formatSizeWithEU(s)}</option>`).join('');
       brandSelect.value = prevBrand;
       sizeSelect.value = prevSize;
+    }
+
+    function getHighlightBadge(idx) {
+      const badges = ['Más Vendido ⭐ 4.9', 'Tendencia 🔥', 'Clásico ⭐ 4.8'];
+      return badges[idx % badges.length];
     }
 
     function renderCatalog() {
       const search = document.getElementById('filterSearch').value.toLowerCase();
       const brand = document.getElementById('filterBrand').value;
       const size = document.getElementById('filterSize').value;
+      const sortBy = document.getElementById('filterSort').value;
+
       const filtered = allItems.filter(item => {
         if (!(isAdmin && userRole === 'owner') && item.stock <= 0) return false;
-        if (search && !item.modelo.toLowerCase().includes(search) && !item.marca.toLowerCase().includes(search)) return false;
+        if (search && !item.modelo.toLowerCase().includes(search) && !item.marca.toLowerCase().includes(search) && !item.color.toLowerCase().includes(search)) return false;
         if (brand && item.marca !== brand) return false;
         if (selectedGender && item.genero !== selectedGender) return false;
         if (size && String(item.talla) !== String(size)) return false;
         return true;
       });
+
       const groups = {};
       filtered.forEach(item => {
         const key = `${item.marca}__${item.modelo}__${item.genero}`;
-        if (!groups[key]) groups[key] = { key, modelo: item.modelo, marca: item.marca, genero: item.genero, imagen: item.imagen, variants: [] };
+        if (!groups[key]) groups[key] = { key, modelo: item.modelo, marca: item.marca, genero: item.genero, imagen: item.imagen, variants: [], totalStock: 0, minPrice: item.precio };
         if (!groups[key].imagen && item.imagen) groups[key].imagen = item.imagen;
         groups[key].variants.push(item);
+        groups[key].totalStock += item.stock;
+        if (item.precio < groups[key].minPrice) groups[key].minPrice = item.precio;
       });
+
+      let groupList = Object.values(groups);
+      if (sortBy === 'price_asc') groupList.sort((a, b) => a.minPrice - b.minPrice);
+      else if (sortBy === 'price_desc') groupList.sort((a, b) => b.minPrice - a.minPrice);
+      else if (sortBy === 'stock_desc') groupList.sort((a, b) => b.totalStock - a.totalStock);
+
+      document.getElementById('catalogCountText').textContent = `Mostrando ${groupList.length} ${groupList.length === 1 ? 'calzado disponible' : 'calzados disponibles'}`;
+
       const grid = document.getElementById('catalogGrid');
-      const groupList = Object.values(groups);
       if (groupList.length === 0) {
         grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-12 text-center"><i class="fa-solid fa-box-open text-3xl text-slate-300 mb-2"></i><p class="text-sm font-bold text-slate-700">No encontramos modelos disponibles</p><p class="text-xs text-slate-400 mt-1">Prueba cambiando los filtros o la talla</p></div>`;
         return;
       }
-      grid.innerHTML = groupList.map(g => {
+
+      grid.innerHTML = groupList.map((g, idx) => {
         const colors = [...new Set(g.variants.map(v => v.color))];
         if (!cardSelections[g.key] || !colors.includes(cardSelections[g.key].color)) cardSelections[g.key] = { color: colors[0], talla: '' };
         const selColor = cardSelections[g.key].color;
@@ -820,36 +888,56 @@
         const imgSrc = activeVariant.imagen || g.imagen || 'https://via.placeholder.com/500x500?text=Sin+Foto';
 
         return `
-          <article class="product-card bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+          <article class="product-card bg-white rounded-2xl shadow-[0_4px_20px_rgba(15,23,42,0.05)] border border-slate-200/80 overflow-hidden flex flex-col justify-between hover:shadow-[0_10px_28px_rgba(15,23,42,0.09)] transition">
             <div>
               <div class="relative bg-slate-100 card-img-wrap cursor-zoom-in" onclick="openImageModal('${imgSrc}', '${g.marca} ${g.modelo} - ${activeVariant.color}')">
                 <img src="${imgSrc}" alt="${g.modelo}" class="card-img">
-                <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">${g.genero}</span>
-                <button type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 text-slate-700 flex items-center justify-center text-xs shadow-xs"><i class="fa-solid fa-expand"></i></button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="bg-white/95 backdrop-blur-xs text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">${g.genero}</span>
+                  <span class="bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">${getHighlightBadge(idx)}</span>
+                </div>
+                <button type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-700 flex items-center justify-center text-xs shadow-xs"><i class="fa-solid fa-expand"></i></button>
               </div>
-              <div class="p-4">
+              <div class="p-4 sm:p-5">
                 <div class="flex items-start justify-between gap-2">
-                  <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${g.marca}</p><h3 class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">${g.modelo}</h3></div>
-                  <div class="text-right shrink-0"><span class="text-lg font-extrabold text-brand-accent">$${activeVariant.precio.toFixed(2)}</span></div>
+                  <div>
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${g.marca}</p>
+                    <h3 class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">${g.modelo}</h3>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xl font-extrabold text-emerald-600 block leading-none">$${activeVariant.precio.toFixed(2)}</span>
+                    <span class="text-[11px] font-bold ${activeVariant.stock > 0 ? 'text-emerald-600' : 'text-rose-500'} mt-1 block">
+                      ${activeVariant.stock > 0 ? '✓ En Stock' : 'Agotado'}
+                    </span>
+                  </div>
                 </div>
-                <div class="mt-3.5">
-                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5">Color: <strong class="text-slate-800">${selColor}</strong></span>
-                  <div class="flex flex-wrap gap-1.5">${colors.map(c => `<button type="button" onclick="selectColor('${g.key}', '${c}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${c === selColor ? 'bg-brand-primary text-white border-brand-primary shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c}</button>`).join('')}</div>
+                <div class="mt-4">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-2">Color: <strong class="text-slate-900">${selColor}</strong></span>
+                  <div class="flex flex-wrap gap-2">
+                    ${colors.map(c => `<button type="button" onclick="selectColor('${g.key}', '${c}')" class="px-3 py-1.5 text-xs rounded-xl border font-semibold transition ${c === selColor ? 'bg-slate-900/5 text-slate-900 border-slate-900 ring-1 ring-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${c}</button>`).join('')}
+                  </div>
                 </div>
-                <div class="mt-3.5">
-                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5">Talla disponible:</span>
-                  <div class="flex flex-wrap gap-1.5">${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectSize('${g.key}', '${v.talla}')" class="px-2.5 py-1 text-xs rounded-lg border font-semibold transition ${String(v.talla) === String(selTalla) ? 'bg-brand-accent text-white border-brand-accent shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'}">${formatSizeWithInches(v.talla)}</button>`).join('')}</div>
-                </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span class="text-slate-500">Disponibilidad:</span>
-                  <span class="font-bold ${activeVariant.stock > 0 ? 'text-brand-accent' : 'text-rose-600'}">${activeVariant.stock > 0 ? `${activeVariant.stock} ${activeVariant.stock === 1 ? 'par' : 'pares'}` : 'Agotado'}</span>
+                <div class="mt-4">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block mb-2">Tallas disponibles:</span>
+                  <div class="flex flex-wrap gap-2">
+                    ${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectSize('${g.key}', '${v.talla}')" class="px-3 py-1.5 text-xs rounded-xl border font-semibold transition ${String(v.talla) === String(selTalla) ? 'bg-emerald-50 text-emerald-800 border-emerald-600 ring-1 ring-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${v.talla} cm</button>`).join('')}
+                  </div>
                 </div>
               </div>
             </div>
-            <div class="px-4 pb-4">
-              ${activeVariant.stock > 0
-                ? `<button type="button" onclick="requestWhatsAppOrder('${activeVariant.id}', this)" class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow-xs"><i class="fa-brands fa-whatsapp text-lg"></i> Pedir por WhatsApp</button>`
-                : `<button disabled class="w-full bg-slate-100 text-slate-400 font-bold py-2.5 px-4 rounded-xl text-sm cursor-not-allowed">Sin Stock</button>`}
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 space-y-2">
+              ${activeVariant.stock > 0 ? `
+                <button type="button" onclick="requestWhatsAppOrder('${activeVariant.id}', this)"
+                        class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow-sm">
+                  <i class="fa-brands fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                </button>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
+                  <span>Envía tu talla al instante</span>
+                  <button type="button" onclick="addToCart('${activeVariant.id}')" class="font-bold text-[#4F46E5] hover:underline">+ Añadir a bolsa</button>
+                </div>
+              ` : `
+                <button disabled class="w-full bg-slate-100 text-slate-400 font-bold py-3 px-4 rounded-xl text-sm cursor-not-allowed">Sin Stock</button>
+              `}
             </div>
           </article>
         `;
@@ -880,7 +968,6 @@
         const res = await apiPost({ action: 'login', user, pass });
         if (!res.ok) throw new Error(res.error);
         if (!res.valid) { showToast('Usuario o contraseña incorrectos', true); return; }
-
         isAdmin = true; userRole = res.role; authToken = res.token;
         closePinModal();
         document.getElementById('adminBadge').classList.remove('hidden');
@@ -891,7 +978,7 @@
           renderSuperStoresList(res.stores || []);
           showToast('Panel Super Admin activado');
         } else {
-          document.getElementById('roleBadgeText').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Modo Dueño';
+          document.getElementById('roleBadgeText').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Dueño';
           document.getElementById('adminWorkspace').classList.remove('hidden');
           document.getElementById('superAdminWorkspace').classList.add('hidden');
           recentSales = res.recentSales || [];
@@ -978,11 +1065,12 @@
       } catch (err) { showToast(err.message, true); }
     }
 
-    // ================= MARCA Y AJUSTES (CON MODAL DE RESUMEN Y PROGRESO) =================
+    // ================= MARCA Y AJUSTES =================
     function fillSettingsForm(store) {
       if (!store) return;
       document.getElementById('cfgNombre').value = store.nombre || '';
       document.getElementById('cfgEslogan').value = store.eslogan || '';
+      document.getElementById('cfgTopBar').value = getSavedTopBarText(store);
       document.getElementById('cfgColor1').value = store.colorPrincipal || '#0f172a';
       document.getElementById('cfgColor2').value = store.colorAcento || '#059669';
       document.getElementById('cfgWhatsapp').value = store.whatsapp || '';
@@ -991,19 +1079,16 @@
       if (store.logoUrl) { logoPrev.src = store.logoUrl; logoPrev.classList.remove('hidden'); }
       else logoPrev.classList.add('hidden');
     }
-
     function previewLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const logoPrev = document.getElementById('cfgLogoPreview');
-      logoPrev.src = URL.createObjectURL(file);
-      logoPrev.classList.remove('hidden');
+      logoPrev.src = URL.createObjectURL(file); logoPrev.classList.remove('hidden');
     }
-
     function handleSaveSettings(e) {
       e.preventDefault();
       const nombre = document.getElementById('cfgNombre').value.trim();
       const eslogan = document.getElementById('cfgEslogan').value.trim();
+      const topBarText = document.getElementById('cfgTopBar').value.trim() || DEFAULT_TOP_BAR;
       const color1 = document.getElementById('cfgColor1').value;
       const color2 = document.getElementById('cfgColor2').value;
       const whatsapp = document.getElementById('cfgWhatsapp').value.trim();
@@ -1014,15 +1099,9 @@
       const summaryHtml = `
         <div class="flex justify-between gap-2"><span class="text-slate-500">Nombre:</span><strong class="text-slate-900 text-right">${nombre}</strong></div>
         <div class="flex justify-between gap-2"><span class="text-slate-500">Eslogan:</span><span class="text-slate-800 text-right">${eslogan || '(sin eslogan)'}</span></div>
-        <div class="flex justify-between gap-2 items-center"><span class="text-slate-500">Colores:</span>
-          <span class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded border border-slate-300" style="background:${color1}"></span>
-            <span class="w-4 h-4 rounded border border-slate-300" style="background:${color2}"></span>
-          </span>
-        </div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Logo:</span><strong class="text-slate-800">${hasNewLogo ? 'Se subirá nuevo logo' : 'Se mantiene el actual'}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Barra Superior:</span><span class="text-slate-800 text-right text-xs truncate max-w-[200px]">${topBarText}</span></div>
+        <div class="flex justify-between gap-2 items-center"><span class="text-slate-500">Colores:</span><span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-slate-300" style="background:${color1}"></span><span class="w-4 h-4 rounded border border-slate-300" style="background:${color2}"></span></span></div>
         <div class="flex justify-between gap-2"><span class="text-slate-500">WhatsApp:</span><strong class="text-slate-900">${whatsapp}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Contraseña:</span><strong class="${newPass ? 'text-amber-700' : 'text-slate-500'}">${newPass ? 'Se actualizará' : 'Sin cambios'}</strong></div>
       `;
 
       openOpConfirmModal({
@@ -1030,22 +1109,19 @@
         iconClass: 'fa-solid fa-palette text-emerald-400 text-lg',
         summaryHtml,
         onConfirm: async (updateProgress) => {
+          localStorage.setItem(TOP_BAR_STORAGE_KEY, topBarText);
+          document.getElementById('topBarText').textContent = topBarText;
           let logoData = {};
           if (hasNewLogo) {
             updateProgress(25, 'Procesando logo...', 'Codificando imagen del logo...');
             const file = logoInput.files[0];
-            const b64 = await readFileAsBase64(file);
-            logoData = { logoBase64: b64, logoName: file.name || 'logo.png', logoMimeType: file.type || 'image/png' };
+            logoData = { logoBase64: await readFileAsBase64(file), logoName: file.name || 'logo.png', logoMimeType: file.type || 'image/png' };
           }
           updateProgress(55, 'Guardando ajustes en el servidor...', 'Actualizando marca y configuración...');
-          const res = await apiPost({
-            action: 'updateSettings',
-            token: authToken,
-            payload: Object.assign({ nombre, eslogan, colorPrincipal: color1, colorAcento: color2, whatsapp, newPass }, logoData)
-          });
+          const res = await apiPost({ action: 'updateSettings', token: authToken, payload: Object.assign({ nombre, eslogan, topBarText, colorPrincipal: color1, colorAcento: color2, whatsapp, newPass }, logoData) });
           if (!res.ok) throw new Error(res.error);
-          applyBrandTheme(res.store);
-          fillSettingsForm(res.store);
+          applyBrandTheme(Object.assign(res.store, { topBarText }));
+          fillSettingsForm(Object.assign(res.store, { topBarText }));
           document.getElementById('cfgLogoFile').value = '';
           showToast('Marca y ajustes guardados');
         }
@@ -1065,25 +1141,19 @@
       ['pos', 'add', 'stock', 'settings'].forEach(t => {
         const panel = document.getElementById('adminTab_' + t);
         const btn = document.getElementById('tabBtn_' + t);
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          btn.className = 'admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-white text-slate-900 transition shrink-0';
-        } else {
-          panel.classList.add('hidden');
-          btn.className = 'admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0';
-        }
+        panel.classList.toggle('hidden', t !== tabName);
+        btn.className = t === tabName
+          ? 'admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-white text-slate-900 transition shrink-0'
+          : 'admin-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white/75 hover:text-white transition shrink-0';
       });
     }
 
     function refreshAdminViews() {
-      renderRecentSales();
-      renderAdminTable();
-      populateExistingModelsDropdown();
+      renderRecentSales(); renderAdminTable(); populateExistingModelsDropdown();
       const currentSelectedId = document.getElementById('selectedSaleVariantId').value;
       if (currentSelectedId) {
         const stillAvail = allItems.find(i => i.id === currentSelectedId && i.stock > 0);
-        if (stillAvail) applySelectedSaleVariant(stillAvail);
-        else clearSelectedSaleVariant();
+        if (stillAvail) applySelectedSaleVariant(stillAvail); else clearSelectedSaleVariant();
       }
     }
 
@@ -1100,399 +1170,161 @@
           else if (item.imagen && !uniqueModelsMap[key].colorImages[cLower].imagen) uniqueModelsMap[key].colorImages[cLower].imagen = item.imagen;
         }
       });
-      const select = document.getElementById('existingModelSelect');
-      const prevVal = select.value;
+      const select = document.getElementById('existingModelSelect'), prevVal = select.value;
       const modelKeys = Object.keys(uniqueModelsMap).sort();
-      select.innerHTML = '<option value="">-- Elige un modelo ya registrado --</option>' +
-        modelKeys.map(k => { const m = uniqueModelsMap[k]; return `<option value="${k}">${m.marca} - ${m.modelo} (${m.genero}) · $${m.precio.toFixed(2)}</option>`; }).join('');
-      if (modelKeys.length === 0) {
-        toggleNewModelMode(true);
-        document.getElementById('btnBackToExisting').classList.add('hidden');
-      } else {
+      select.innerHTML = '<option value="">-- Elige un modelo ya registrado --</option>' + modelKeys.map(k => { const m = uniqueModelsMap[k]; return `<option value="${k}">${m.marca} - ${m.modelo} (${m.genero}) · $${m.precio.toFixed(2)}</option>`; }).join('');
+      if (modelKeys.length === 0) { toggleNewModelMode(true); document.getElementById('btnBackToExisting').classList.add('hidden'); }
+      else {
         document.getElementById('btnBackToExisting').classList.remove('hidden');
-        if (prevVal && uniqueModelsMap[prevVal]) { select.value = prevVal; onExistingModelChange(); }
-        else toggleNewModelMode(false);
+        if (prevVal && uniqueModelsMap[prevVal]) { select.value = prevVal; onExistingModelChange(); } else toggleNewModelMode(false);
       }
     }
-
     function toggleNewModelMode(enableNew) {
-      isNewModelMode = enableNew;
-      entryColors = [];
+      isNewModelMode = enableNew; entryColors = [];
       document.getElementById('existingModelSection').classList.toggle('hidden', enableNew);
       document.getElementById('newModelSection').classList.toggle('hidden', !enableNew);
       document.getElementById('existingColorsPillsWrap').classList.toggle('hidden', enableNew);
-      if (!enableNew) onExistingModelChange();
-      else { renderSelectedEntryColors(); refreshBatchColorSelects(); }
+      if (!enableNew) onExistingModelChange(); else { renderSelectedEntryColors(); refreshBatchColorSelects(); }
     }
-
     function onExistingModelChange() {
-      const key = document.getElementById('existingModelSelect').value;
-      const card = document.getElementById('existingModelSummaryCard');
-      const pillsWrap = document.getElementById('existingColorsPillsWrap');
-      const pillsBox = document.getElementById('existingColorsPills');
+      const key = document.getElementById('existingModelSelect').value, card = document.getElementById('existingModelSummaryCard'), pillsWrap = document.getElementById('existingColorsPillsWrap'), pillsBox = document.getElementById('existingColorsPills');
       entryColors = [];
-
-      if (!key || !uniqueModelsMap[key]) {
-        card.classList.add('hidden');
-        pillsWrap.classList.add('hidden');
-        renderSelectedEntryColors();
-        refreshBatchColorSelects();
-        return;
-      }
+      if (!key || !uniqueModelsMap[key]) { card.classList.add('hidden'); pillsWrap.classList.add('hidden'); renderSelectedEntryColors(); refreshBatchColorSelects(); return; }
       const m = uniqueModelsMap[key];
       document.getElementById('existPreviewImg').src = m.imagen || 'https://via.placeholder.com/150x150?text=Sin+Foto';
       document.getElementById('existPreviewMeta').textContent = `${m.marca} · ${m.genero}`;
       document.getElementById('existPreviewTitle').textContent = m.modelo;
       document.getElementById('existPreviewPrice').textContent = `Precio catálogo: $${m.precio.toFixed(2)}`;
-
       const existingColorObjs = Object.values(m.colorImages);
       if (existingColorObjs.length > 0) {
-        pillsBox.innerHTML = existingColorObjs.map(cObj => `
-          <button type="button" onclick="addEntryColor('${cObj.displayName.replace(/'/g, "\\'")}')"
-                  class="px-2.5 py-1 text-xs bg-white hover:bg-brand-primary hover:text-white border border-slate-300 rounded-lg font-semibold text-slate-700 transition">
-            + ${cObj.displayName}
-          </button>
-        `).join('');
+        pillsBox.innerHTML = existingColorObjs.map(cObj => `<button type="button" onclick="addEntryColor('${cObj.displayName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 text-xs bg-white hover:bg-brand-primary hover:text-white border border-slate-300 rounded-lg font-semibold text-slate-700 transition">+ ${cObj.displayName}</button>`).join('');
         pillsWrap.classList.remove('hidden');
-      } else {
-        pillsWrap.classList.add('hidden');
-      }
-      card.classList.remove('hidden');
-      renderSelectedEntryColors();
-      refreshBatchColorSelects();
+      } else pillsWrap.classList.add('hidden');
+      card.classList.remove('hidden'); renderSelectedEntryColors(); refreshBatchColorSelects();
     }
-
-    function addEntryColorFromInput() {
-      const inp = document.getElementById('newColorEntryInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      addEntryColor(val);
-      inp.value = '';
-      inp.focus();
-    }
-
+    function addEntryColorFromInput() { const inp = document.getElementById('newColorEntryInput'), val = inp.value.trim(); if (!val) return; addEntryColor(val); inp.value = ''; inp.focus(); }
     function addEntryColor(colorName) {
-      const clean = String(colorName || '').trim();
-      if (!clean) return;
-      if (entryColors.some(c => c.name.toLowerCase() === clean.toLowerCase())) {
-        showToast(`El color "${clean}" ya está agregado`);
-        return;
-      }
+      const clean = String(colorName || '').trim(); if (!clean) return;
+      if (entryColors.some(c => c.name.toLowerCase() === clean.toLowerCase())) { showToast(`El color "${clean}" ya está agregado`); return; }
       let existingImg = '';
-      if (!isNewModelMode) {
-        const key = document.getElementById('existingModelSelect').value;
-        const m = uniqueModelsMap[key];
-        if (m && m.colorImages && m.colorImages[clean.toLowerCase()]) {
-          existingImg = m.colorImages[clean.toLowerCase()].imagen || '';
-        }
-      }
-      entryColors.push({
-        name: clean,
-        existingImageUrl: existingImg,
-        newFile: null,
-        previewUrl: existingImg
-      });
-      renderSelectedEntryColors();
-      refreshBatchColorSelects();
+      if (!isNewModelMode) { const m = uniqueModelsMap[document.getElementById('existingModelSelect').value]; if (m && m.colorImages && m.colorImages[clean.toLowerCase()]) existingImg = m.colorImages[clean.toLowerCase()].imagen || ''; }
+      entryColors.push({ name: clean, existingImageUrl: existingImg, newFile: null, previewUrl: existingImg });
+      renderSelectedEntryColors(); refreshBatchColorSelects();
     }
-
-    function removeEntryColor(idx) {
-      entryColors.splice(idx, 1);
-      renderSelectedEntryColors();
-      refreshBatchColorSelects();
-    }
-
-    function triggerColorPhotoPicker(idx, mode) {
-      pendingPhotoColorIndex = idx;
-      const fi = document.getElementById('colorPhotoFileInput');
-      fi.value = '';
-      if (mode === 'camera') fi.setAttribute('capture', 'environment');
-      else fi.removeAttribute('capture');
-      fi.click();
-    }
-
-    function onColorPhotoPicked(e) {
-      const file = e.target.files[0];
-      if (!file || pendingPhotoColorIndex < 0 || !entryColors[pendingPhotoColorIndex]) return;
-      entryColors[pendingPhotoColorIndex].newFile = file;
-      entryColors[pendingPhotoColorIndex].previewUrl = URL.createObjectURL(file);
-      renderSelectedEntryColors();
-    }
-
+    function removeEntryColor(idx) { entryColors.splice(idx, 1); renderSelectedEntryColors(); refreshBatchColorSelects(); }
+    function triggerColorPhotoPicker(idx, mode) { pendingPhotoColorIndex = idx; const fi = document.getElementById('colorPhotoFileInput'); fi.value = ''; if (mode === 'camera') fi.setAttribute('capture', 'environment'); else fi.removeAttribute('capture'); fi.click(); }
+    function onColorPhotoPicked(e) { const file = e.target.files[0]; if (!file || pendingPhotoColorIndex < 0 || !entryColors[pendingPhotoColorIndex]) return; entryColors[pendingPhotoColorIndex].newFile = file; entryColors[pendingPhotoColorIndex].previewUrl = URL.createObjectURL(file); renderSelectedEntryColors(); }
     function renderSelectedEntryColors() {
       const box = document.getElementById('selectedEntryColorsList');
-      if (entryColors.length === 0) {
-        box.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p>';
-        return;
-      }
+      if (entryColors.length === 0) { box.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-2">Aún no has agregado colores para esta entrada.</p>'; return; }
       box.innerHTML = entryColors.map((c, idx) => {
         const hasPhoto = Boolean(c.previewUrl);
         return `
           <div class="p-3 rounded-xl border ${hasPhoto ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'} flex items-center gap-3">
-            <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-              ${hasPhoto
-                ? `<img src="${c.previewUrl}" class="w-full h-full object-cover">`
-                : `<i class="fa-solid fa-camera text-amber-500 text-lg"></i>`}
-            </div>
+            <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">${hasPhoto ? `<img src="${c.previewUrl}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-camera text-amber-500 text-lg"></i>`}</div>
             <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-1">
-                <p class="text-sm font-extrabold text-slate-900 truncate">${c.name}</p>
-                <button type="button" onclick="removeEntryColor(${idx})" class="text-slate-400 hover:text-rose-600 text-xs px-1" title="Quitar color"><i class="fa-solid fa-xmark"></i></button>
-              </div>
-              <p class="text-[11px] ${hasPhoto ? 'text-emerald-700' : 'text-amber-700 font-semibold'}">
-                ${c.newFile ? 'Nueva foto lista' : (c.existingImageUrl ? 'Ya tiene foto' : 'Sin foto — sube una')}
-              </p>
-              <div class="flex gap-1.5 mt-1.5">
-                <button type="button" onclick="triggerColorPhotoPicker(${idx}, 'camera')" class="text-[11px] font-bold bg-brand-primary text-white px-2.5 py-1 rounded-lg hover:opacity-90"><i class="fa-solid fa-camera mr-1"></i>Foto</button>
-                <button type="button" onclick="triggerColorPhotoPicker(${idx}, 'gallery')" class="text-[11px] font-bold bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-image mr-1"></i>Galería</button>
-              </div>
+              <div class="flex items-center justify-between gap-1"><p class="text-sm font-extrabold text-slate-900 truncate">${c.name}</p><button type="button" onclick="removeEntryColor(${idx})" class="text-slate-400 hover:text-rose-600 text-xs px-1"><i class="fa-solid fa-xmark"></i></button></div>
+              <p class="text-[11px] ${hasPhoto ? 'text-emerald-700' : 'text-amber-700 font-semibold'}">${c.newFile ? 'Nueva foto lista' : (c.existingImageUrl ? 'Ya tiene foto' : 'Sin foto — sube una')}</p>
+              <div class="flex gap-1.5 mt-1.5"><button type="button" onclick="triggerColorPhotoPicker(${idx}, 'camera')" class="text-[11px] font-bold bg-brand-primary text-white px-2.5 py-1 rounded-lg hover:opacity-90"><i class="fa-solid fa-camera mr-1"></i>Foto</button><button type="button" onclick="triggerColorPhotoPicker(${idx}, 'gallery')" class="text-[11px] font-bold bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-image mr-1"></i>Galería</button></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
-
-    function getColorOptionsHtml(selectedVal = '') {
-      if (entryColors.length === 0) return '<option value="">-- Primero agrega colores arriba --</option>';
-      return entryColors.map(c => `<option value="${c.name}" ${c.name === selectedVal ? 'selected' : ''}>${c.name}</option>`).join('');
-    }
-
-    function refreshBatchColorSelects() {
-      document.querySelectorAll('.batch-color-select').forEach(sel => {
-        const prev = sel.value;
-        sel.innerHTML = getColorOptionsHtml(prev);
-        if (entryColors.some(c => c.name === prev)) sel.value = prev;
-      });
-    }
-
-    function resetBatchRows() {
-      document.getElementById('batchRowsContainer').innerHTML = '';
-      addBatchSizeRow('', '');
-      updateBatchTotalPairs();
-    }
-
+    function getColorOptionsHtml(sel = '') { return entryColors.length === 0 ? '<option value="">-- Primero agrega colores arriba --</option>' : entryColors.map(c => `<option value="${c.name}" ${c.name === sel ? 'selected' : ''}>${c.name}</option>`).join(''); }
+    function refreshBatchColorSelects() { document.querySelectorAll('.batch-color-select').forEach(sel => { const prev = sel.value; sel.innerHTML = getColorOptionsHtml(prev); if (entryColors.some(c => c.name === prev)) sel.value = prev; }); }
+    function resetBatchRows() { document.getElementById('batchRowsContainer').innerHTML = ''; addBatchSizeRow('', ''); updateBatchTotalPairs(); }
     function addBatchSizeRow(presetSize = '', presetQty = '') {
-      const rows = document.querySelectorAll('.batch-row');
-      const lastColor = rows.length > 0 ? rows[rows.length - 1].querySelector('.batch-color-select').value : '';
+      const rows = document.querySelectorAll('.batch-row'), lastColor = rows.length > 0 ? rows[rows.length - 1].querySelector('.batch-color-select').value : '';
       const row = document.createElement('div');
       row.className = 'batch-row grid grid-cols-12 gap-2 items-center';
-      row.innerHTML = `
-        <div class="col-span-5"><select required class="batch-color-select w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50 focus:bg-white focus:outline-none">${getColorOptionsHtml(lastColor)}</select></div>
-        <div class="col-span-3"><input type="number" step="0.5" required placeholder="Ej. 42" value="${presetSize}" class="batch-size-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
-        <div class="col-span-3"><input type="number" min="1" required placeholder="Cant." value="${presetQty}" oninput="updateBatchTotalPairs()" class="batch-qty-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div>
-        <div class="col-span-1 flex justify-end"><button type="button" onclick="removeBatchSizeRow(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button></div>
-      `;
-      document.getElementById('batchRowsContainer').appendChild(row);
-      updateBatchTotalPairs();
+      row.innerHTML = `<div class="col-span-5"><select required class="batch-color-select w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50 focus:bg-white focus:outline-none">${getColorOptionsHtml(lastColor)}</select></div><div class="col-span-3"><input type="number" step="0.5" required placeholder="Ej. 42" value="${presetSize}" class="batch-size-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div><div class="col-span-3"><input type="number" min="1" required placeholder="Cant." value="${presetQty}" oninput="updateBatchTotalPairs()" class="batch-qty-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"></div><div class="col-span-1 flex justify-end"><button type="button" onclick="removeBatchSizeRow(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button></div>`;
+      document.getElementById('batchRowsContainer').appendChild(row); updateBatchTotalPairs();
     }
-
     function quickAddSizePreset(sizeVal) {
       const rows = document.querySelectorAll('.batch-row');
-      if (rows.length === 1) {
-        const fs = rows[0].querySelector('.batch-size-input'), fq = rows[0].querySelector('.batch-qty-input');
-        if (!fs.value && !fq.value) { fs.value = sizeVal; fq.focus(); return; }
-      }
-      addBatchSizeRow(sizeVal, '');
-      const updated = document.querySelectorAll('.batch-row');
-      updated[updated.length - 1].querySelector('.batch-qty-input').focus();
+      if (rows.length === 1) { const fs = rows[0].querySelector('.batch-size-input'), fq = rows[0].querySelector('.batch-qty-input'); if (!fs.value && !fq.value) { fs.value = sizeVal; fq.focus(); return; } }
+      addBatchSizeRow(sizeVal, ''); const updated = document.querySelectorAll('.batch-row'); updated[updated.length - 1].querySelector('.batch-qty-input').focus();
     }
-
-    function removeBatchSizeRow(btn) {
-      if (document.querySelectorAll('.batch-row').length <= 1) { showToast('Debe quedar al menos una fila', true); return; }
-      btn.closest('.batch-row').remove();
-      updateBatchTotalPairs();
-    }
-
-    function updateBatchTotalPairs() {
-      let total = 0;
-      document.querySelectorAll('.batch-qty-input').forEach(inp => total += parseInt(inp.value) || 0);
-      document.getElementById('batchTotalPairsBadge').textContent = `Total: ${total} ${total === 1 ? 'par' : 'pares'}`;
-    }
+    function removeBatchSizeRow(btn) { if (document.querySelectorAll('.batch-row').length <= 1) { showToast('Debe quedar al menos una fila', true); return; } btn.closest('.batch-row').remove(); updateBatchTotalPairs(); }
+    function updateBatchTotalPairs() { let total = 0; document.querySelectorAll('.batch-qty-input').forEach(inp => total += parseInt(inp.value) || 0); document.getElementById('batchTotalPairsBadge').textContent = `Total: ${total} ${total === 1 ? 'par' : 'pares'}`; }
 
     function handleAddProductBatch(e) {
       e.preventDefault();
       if (entryColors.length === 0) { showToast('En el Paso 2 agrega al menos un color', true); return; }
-
       const variants = [];
       document.querySelectorAll('.batch-row').forEach(row => {
-        const color = row.querySelector('.batch-color-select').value;
-        const talla = row.querySelector('.batch-size-input').value;
-        const stock = row.querySelector('.batch-qty-input').value;
+        const color = row.querySelector('.batch-color-select').value, talla = row.querySelector('.batch-size-input').value, stock = row.querySelector('.batch-qty-input').value;
         if (color && talla && Number(stock) > 0) variants.push({ color, talla: String(talla).trim(), stock: Number(stock) });
       });
       if (variants.length === 0) { showToast('En el Paso 3 completa Color, Talla y Cantidad', true); return; }
-
       let modelo = '', marca = '', genero = '', precio = 0;
-      if (!isNewModelMode) {
-        const selectedKey = document.getElementById('existingModelSelect').value;
-        if (!selectedKey || !uniqueModelsMap[selectedKey]) { showToast('En el Paso 1 selecciona un modelo', true); return; }
-        const m = uniqueModelsMap[selectedKey];
-        modelo = m.modelo; marca = m.marca; genero = m.genero; precio = m.precio;
-      } else {
-        marca = document.getElementById('inMarca').value.trim();
-        modelo = document.getElementById('inModelo').value.trim();
-        genero = document.getElementById('inGenero').value;
-        precio = Number(document.getElementById('inPrecio').value) || 0;
-        if (!marca || !modelo || !precio) { showToast('Completa Marca, Modelo y Precio en el Paso 1', true); return; }
-      }
-
-      const totalPares = variants.reduce((sum, v) => sum + v.stock, 0);
-      const newPhotosCount = entryColors.filter(c => Boolean(c.newFile)).length;
-
-      const summaryHtml = `
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${marca} ${modelo} (${genero})</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Precio venta:</span><strong class="text-brand-accent">$${Number(precio).toFixed(2)}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Colores:</span><strong class="text-slate-800 text-right">${entryColors.map(c => c.name).join(', ')}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Fotos nuevas a subir:</span><strong class="text-slate-800">${newPhotosCount}</strong></div>
-        <div class="pt-2 border-t border-slate-200">
-          <p class="text-[11px] font-bold uppercase text-slate-400 mb-1">Detalle (${variants.length} filas · ${totalPares} pares)</p>
-          <div class="space-y-1 max-h-32 overflow-y-auto text-xs">
-            ${variants.map(v => `<div class="flex justify-between"><span>${v.color} · Talla ${v.talla} cm</span><strong>+${v.stock} pares</strong></div>`).join('')}
-          </div>
-        </div>
-      `;
+      if (!isNewModelMode) { const m = uniqueModelsMap[document.getElementById('existingModelSelect').value]; if (!m) { showToast('En el Paso 1 selecciona un modelo', true); return; } modelo = m.modelo; marca = m.marca; genero = m.genero; precio = m.precio; }
+      else { marca = document.getElementById('inMarca').value.trim(); modelo = document.getElementById('inModelo').value.trim(); genero = document.getElementById('inGenero').value; precio = Number(document.getElementById('inPrecio').value) || 0; if (!marca || !modelo || !precio) { showToast('Completa Marca, Modelo y Precio en el Paso 1', true); return; } }
+      const totalPares = variants.reduce((sum, v) => sum + v.stock, 0), newPhotosCount = entryColors.filter(c => Boolean(c.newFile)).length;
+      const summaryHtml = `<div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${marca} ${modelo} (${genero})</strong></div><div class="flex justify-between gap-2"><span class="text-slate-500">Colores:</span><strong class="text-slate-800 text-right">${entryColors.map(c => c.name).join(', ')}</strong></div><div class="flex justify-between gap-2"><span class="text-slate-500">Fotos nuevas:</span><strong class="text-slate-800">${newPhotosCount}</strong></div><div class="pt-2 border-t border-slate-200"><p class="text-[11px] font-bold uppercase text-slate-400 mb-1">Detalle (${variants.length} filas · ${totalPares} pares)</p><div class="space-y-1 max-h-32 overflow-y-auto text-xs">${variants.map(v => `<div class="flex justify-between"><span>${v.color} · Talla ${v.talla} cm</span><strong>+${v.stock} pares</strong></div>`).join('')}</div></div>`;
 
       openOpConfirmModal({
         title: 'Confirmar Entrada de Mercancía',
         iconClass: 'fa-solid fa-truck-ramp-box text-emerald-400 text-lg',
         summaryHtml,
         onConfirm: async (updateProgress) => {
-          const colorImages = {};
-          const colorsWithNewFiles = entryColors.filter(c => Boolean(c.newFile));
-          let processed = 0;
-
+          const colorImages = {}; const withNew = entryColors.filter(c => Boolean(c.newFile)); let processed = 0;
           for (const c of entryColors) {
-            if (c.newFile) {
-              processed++;
-              updateProgress(
-                15 + (processed / Math.max(1, colorsWithNewFiles.length)) * 35,
-                `Preparando foto ${processed} de ${colorsWithNewFiles.length}...`,
-                `Color: ${c.name}`
-              );
-              const b64 = await readFileAsBase64(c.newFile);
-              colorImages[c.name] = {
-                imageBase64: b64,
-                imageName: `${marca}_${modelo}_${c.name}_${Date.now()}.jpg`,
-                imageMimeType: c.newFile.type || 'image/jpeg',
-                existingImageUrl: c.existingImageUrl || ''
-              };
-            } else {
-              colorImages[c.name] = { existingImageUrl: c.existingImageUrl || '' };
-            }
+            if (c.newFile) { processed++; updateProgress(15 + (processed / Math.max(1, withNew.length)) * 35, `Preparando foto ${processed} de ${withNew.length}...`, `Color: ${c.name}`); colorImages[c.name] = { imageBase64: await readFileAsBase64(c.newFile), imageName: `${marca}_${modelo}_${c.name}_${Date.now()}.jpg`, imageMimeType: c.newFile.type || 'image/jpeg', existingImageUrl: c.existingImageUrl || '' }; }
+            else colorImages[c.name] = { existingImageUrl: c.existingImageUrl || '' };
           }
-
           updateProgress(60, 'Guardando inventario en Google Sheets...', `Procesando ${variants.length} filas...`);
-          const res = await apiPost({
-            action: 'addProductBatch',
-            token: authToken,
-            payload: { modelo, marca, genero, precio, variants, colorImages }
-          });
+          const res = await apiPost({ action: 'addProductBatch', token: authToken, payload: { modelo, marca, genero, precio, variants, colorImages } });
           if (!res.ok) throw new Error(res.error);
-          document.getElementById('addForm').reset();
-          entryColors = [];
-          renderSelectedEntryColors();
-          resetBatchRows();
-          onDataLoaded(res.data);
-          showToast(`¡Entrada registrada! (${totalPares} pares)`);
+          document.getElementById('addForm').reset(); entryColors = []; renderSelectedEntryColors(); resetBatchRows(); onDataLoaded(res.data); showToast(`¡Entrada registrada! (${totalPares} pares)`);
         }
       });
     }
 
-    // ================= VENTA RÁPIDA (CON MODAL DE RESUMEN Y PROGRESO) =================
+    // ================= VENTA RÁPIDA =================
     function openVisualSalePicker() { document.getElementById('pickerSearchInput').value = ''; renderVisualSalePickerGrid(); document.getElementById('visualSalePickerModal').classList.remove('hidden'); }
     function closeVisualSalePicker() { document.getElementById('visualSalePickerModal').classList.add('hidden'); }
-
     function renderVisualSalePickerGrid() {
-      const q = (document.getElementById('pickerSearchInput').value || '').toLowerCase();
-      const grid = document.getElementById('visualSalePickerGrid');
+      const q = (document.getElementById('pickerSearchInput').value || '').toLowerCase(), grid = document.getElementById('visualSalePickerGrid');
       const available = allItems.filter(i => i.stock > 0 && (!q || i.modelo.toLowerCase().includes(q) || i.marca.toLowerCase().includes(q) || i.color.toLowerCase().includes(q) || String(i.talla).includes(q)));
       if (available.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">No hay calzado con stock disponible.</div>`; return; }
       const groups = {};
-      available.forEach(item => {
-        const key = `${item.marca}__${item.modelo}__${item.genero}`;
-        if (!groups[key]) groups[key] = { key, modelo: item.modelo, marca: item.marca, genero: item.genero, imagen: item.imagen, variants: [] };
-        if (!groups[key].imagen && item.imagen) groups[key].imagen = item.imagen;
-        groups[key].variants.push(item);
-      });
+      available.forEach(item => { const key = `${item.marca}__${item.modelo}__${item.genero}`; if (!groups[key]) groups[key] = { key, modelo: item.modelo, marca: item.marca, genero: item.genero, imagen: item.imagen, variants: [] }; if (!groups[key].imagen && item.imagen) groups[key].imagen = item.imagen; groups[key].variants.push(item); });
       grid.innerHTML = Object.values(groups).map(g => {
         const colors = [...new Set(g.variants.map(v => v.color))];
         if (!pickerSelections[g.key] || !colors.includes(pickerSelections[g.key].color)) pickerSelections[g.key] = { color: colors[0], talla: '' };
-        const selColor = pickerSelections[g.key].color;
-        const variantsForColor = g.variants.filter(v => v.color === selColor);
-        const sizesForColor = variantsForColor.map(v => v.talla).sort((a, b) => Number(a) - Number(b));
+        const selColor = pickerSelections[g.key].color, variantsForColor = g.variants.filter(v => v.color === selColor), sizesForColor = variantsForColor.map(v => v.talla).sort((a, b) => Number(a) - Number(b));
         if (!sizesForColor.includes(pickerSelections[g.key].talla)) pickerSelections[g.key].talla = sizesForColor[0];
-        const selTalla = pickerSelections[g.key].talla;
-        const activeVariant = variantsForColor.find(v => String(v.talla) === String(selTalla)) || variantsForColor[0];
-        const imgSrc = activeVariant.imagen || g.imagen || 'https://via.placeholder.com/200x200?text=Sin+Foto';
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col justify-between shadow-xs">
-            <div class="flex gap-3">
-              <img src="${imgSrc}" alt="${g.modelo}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 border border-slate-100 shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-1"><span class="text-[10px] font-extrabold uppercase text-slate-400">${g.marca} · ${g.genero}</span><span class="text-sm font-extrabold text-brand-accent">$${activeVariant.precio.toFixed(2)}</span></div>
-                <h4 class="text-sm font-extrabold text-slate-900 truncate">${g.modelo}</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5">Stock: <strong>${activeVariant.stock}</strong></p>
-                <div class="mt-2 flex flex-wrap gap-1">${colors.map(c => `<button type="button" onclick="selectPickerColor('${g.key}', '${c}')" class="px-2 py-0.5 text-[11px] rounded-md border font-semibold ${c === selColor ? 'bg-brand-primary text-white border-brand-primary' : 'bg-slate-50 text-slate-700 border-slate-200'}">${c}</button>`).join('')}</div>
-                <div class="mt-1.5 flex flex-wrap gap-1">${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectPickerSize('${g.key}', '${v.talla}')" class="px-2 py-0.5 text-[11px] rounded-md border font-semibold ${String(v.talla) === String(selTalla) ? 'bg-brand-accent text-white border-brand-accent' : 'bg-white text-slate-700 border-slate-200'}">${formatSizeWithInches(v.talla)}</button>`).join('')}</div>
-              </div>
-            </div>
-            <button type="button" onclick="confirmVisualVariantPick('${activeVariant.id}')" class="mt-3 w-full bg-brand-accent hover:opacity-90 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-check"></i> Seleccionar (${activeVariant.color} - ${activeVariant.talla} cm)</button>
-          </div>
-        `;
+        const selTalla = pickerSelections[g.key].talla, activeVariant = variantsForColor.find(v => String(v.talla) === String(selTalla)) || variantsForColor[0], imgSrc = activeVariant.imagen || g.imagen || 'https://via.placeholder.com/200';
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col justify-between shadow-xs"><div class="flex gap-3"><img src="${imgSrc}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0"><div class="flex-1 min-w-0"><div class="flex justify-between gap-1"><span class="text-[10px] font-extrabold uppercase text-slate-400">${g.marca} · ${g.genero}</span><span class="text-sm font-extrabold text-brand-accent">$${activeVariant.precio.toFixed(2)}</span></div><h4 class="text-sm font-extrabold text-slate-900 truncate">${g.modelo}</h4><p class="text-[11px] text-slate-500">Stock: <strong>${activeVariant.stock}</strong></p><div class="mt-2 flex flex-wrap gap-1">${colors.map(c => `<button type="button" onclick="selectPickerColor('${g.key}', '${c}')" class="px-2 py-0.5 text-[11px] rounded-md border font-semibold ${c === selColor ? 'bg-brand-primary text-white border-brand-primary' : 'bg-slate-50 text-slate-700 border-slate-200'}">${c}</button>`).join('')}</div><div class="mt-1.5 flex flex-wrap gap-1">${variantsForColor.sort((a,b) => Number(a.talla) - Number(b.talla)).map(v => `<button type="button" onclick="selectPickerSize('${g.key}', '${v.talla}')" class="px-2 py-0.5 text-[11px] rounded-md border font-semibold ${String(v.talla) === String(selTalla) ? 'bg-brand-accent text-white border-brand-accent' : 'bg-white text-slate-700 border-slate-200'}">${v.talla} cm</button>`).join('')}</div></div></div><button type="button" onclick="confirmVisualVariantPick('${activeVariant.id}')" class="mt-3 w-full bg-brand-accent hover:opacity-90 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-check"></i> Seleccionar (${activeVariant.color} - ${activeVariant.talla} cm)</button></div>`;
       }).join('');
     }
     function selectPickerColor(gk, c) { pickerSelections[gk] = { color: c, talla: '' }; renderVisualSalePickerGrid(); }
     function selectPickerSize(gk, t) { pickerSelections[gk].talla = t; renderVisualSalePickerGrid(); }
     function confirmVisualVariantPick(id) { const v = allItems.find(i => i.id === id); if (v) { applySelectedSaleVariant(v); closeVisualSalePicker(); } }
-
     function applySelectedSaleVariant(v) {
       document.getElementById('selectedSaleVariantId').value = v.id;
       document.getElementById('btnOpenPickerEmpty').classList.add('hidden');
       document.getElementById('selectedSalePreviewCard').classList.remove('hidden');
-      document.getElementById('salePreviewImg').src = v.imagen || 'https://via.placeholder.com/200x200?text=Sin+Foto';
+      document.getElementById('salePreviewImg').src = v.imagen || 'https://via.placeholder.com/200';
       document.getElementById('salePreviewBrand').textContent = `${v.marca} · ${v.genero}`;
       document.getElementById('salePreviewModel').textContent = v.modelo;
       document.getElementById('salePreviewColor').textContent = v.color;
-      document.getElementById('salePreviewSize').textContent = formatSizeWithInches(v.talla);
+      document.getElementById('salePreviewSize').textContent = `${v.talla} cm`;
       document.getElementById('salePreviewStock').textContent = `Disponibles: ${v.stock} ${v.stock === 1 ? 'par' : 'pares'}`;
       const q = document.getElementById('saleQty'); q.max = v.stock; q.value = 1;
       document.getElementById('saleUnitPrice').value = v.precio.toFixed(2); updateSaleTotalPreview();
     }
-    function clearSelectedSaleVariant() {
-      document.getElementById('selectedSaleVariantId').value = '';
-      document.getElementById('btnOpenPickerEmpty').classList.remove('hidden');
-      document.getElementById('selectedSalePreviewCard').classList.add('hidden');
-      document.getElementById('saleQty').value = 1; document.getElementById('saleUnitPrice').value = ''; updateSaleTotalPreview();
-    }
-    function adjustSaleQty(delta) {
-      const q = document.getElementById('saleQty'), max = parseInt(q.max) || 99;
-      q.value = Math.min(max, Math.max(1, (parseInt(q.value) || 1) + delta)); updateSaleTotalPreview();
-    }
-    function updateSaleTotalPreview() {
-      const q = parseInt(document.getElementById('saleQty').value) || 0, p = parseFloat(document.getElementById('saleUnitPrice').value) || 0;
-      document.getElementById('saleTotalPreview').textContent = `$${(q * p).toFixed(2)}`;
-    }
+    function clearSelectedSaleVariant() { document.getElementById('selectedSaleVariantId').value = ''; document.getElementById('btnOpenPickerEmpty').classList.remove('hidden'); document.getElementById('selectedSalePreviewCard').classList.add('hidden'); document.getElementById('saleQty').value = 1; document.getElementById('saleUnitPrice').value = ''; updateSaleTotalPreview(); }
+    function adjustSaleQty(delta) { const q = document.getElementById('saleQty'), max = parseInt(q.max) || 99; q.value = Math.min(max, Math.max(1, (parseInt(q.value) || 1) + delta)); updateSaleTotalPreview(); }
+    function updateSaleTotalPreview() { const q = parseInt(document.getElementById('saleQty').value) || 0, p = parseFloat(document.getElementById('saleUnitPrice').value) || 0; document.getElementById('saleTotalPreview').textContent = `$${(q * p).toFixed(2)}`; }
 
     function handleQuickSale(e) {
       e.preventDefault();
       const id = document.getElementById('selectedSaleVariantId').value;
       if (!id) { showToast('Primero elige el zapato', true); openVisualSalePicker(); return; }
-      const item = allItems.find(i => i.id === id);
-      const qty = parseInt(document.getElementById('saleQty').value) || 1;
-      const unitPrice = parseFloat(document.getElementById('saleUnitPrice').value) || 0;
-      const note = document.getElementById('saleNote').value.trim();
-      const total = qty * unitPrice;
-
-      const summaryHtml = `
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${item ? item.marca + ' ' + item.modelo : id}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Color / Talla:</span><strong class="text-slate-800">${item ? item.color + ' · ' + formatSizeWithInches(item.talla) : '-'}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Cantidad:</span><strong class="text-slate-900">${qty} ${qty === 1 ? 'par' : 'pares'}</strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Precio unit.:</span><span class="text-slate-800">$${unitPrice.toFixed(2)}</span></div>
-        <div class="flex justify-between gap-2 pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">Total a Cobrar:</span><strong class="text-base text-brand-accent">$${total.toFixed(2)}</strong></div>
-        ${note ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Cliente/Nota:</span><span class="text-slate-800 text-right">${note}</span></div>` : ''}
-      `;
-
+      const item = allItems.find(i => i.id === id), qty = parseInt(document.getElementById('saleQty').value) || 1, unitPrice = parseFloat(document.getElementById('saleUnitPrice').value) || 0, note = document.getElementById('saleNote').value.trim();
+      const summaryHtml = `<div class="flex justify-between gap-2"><span class="text-slate-500">Modelo:</span><strong class="text-slate-900 text-right">${item ? item.marca + ' ' + item.modelo : id}</strong></div><div class="flex justify-between gap-2"><span class="text-slate-500">Color / Talla:</span><strong class="text-slate-800">${item ? item.color + ' · ' + item.talla + ' cm' : '-'}</strong></div><div class="flex justify-between gap-2"><span class="text-slate-500">Cantidad:</span><strong class="text-slate-900">${qty}</strong></div><div class="flex justify-between gap-2 pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">Total a Cobrar:</span><strong class="text-base text-brand-accent">$${(qty * unitPrice).toFixed(2)}</strong></div>`;
       openOpConfirmModal({
         title: 'Confirmar Venta y Descontar Stock',
         iconClass: 'fa-solid fa-cash-register text-emerald-400 text-lg',
@@ -1501,11 +1333,7 @@
           updateProgress(40, 'Registrando venta...', 'Descontando stock en Google Sheets...');
           const res = await apiPost({ action: 'registerSale', token: authToken, id, qty, customUnitPrice: unitPrice, note });
           if (!res.ok) throw new Error(res.error);
-          document.getElementById('saleNote').value = '';
-          recentSales = res.data.recentSales || [];
-          clearSelectedSaleVariant();
-          onDataLoaded(res.data.catalog);
-          showToast('¡Venta registrada!');
+          document.getElementById('saleNote').value = ''; recentSales = res.data.recentSales || []; clearSelectedSaleVariant(); onDataLoaded(res.data.catalog); showToast('¡Venta registrada!');
         }
       });
     }
@@ -1513,44 +1341,20 @@
     function renderRecentSales() {
       const box = document.getElementById('recentSalesList');
       if (!recentSales.length) { box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay ventas registradas.</p>'; return; }
-      box.innerHTML = recentSales.map(s => `
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
-          <div><p class="font-bold text-slate-800">${s.marca} ${s.modelo} <span class="text-slate-400 font-normal">x${s.cantidad}</span></p><p class="text-[11px] text-slate-500">${s.color} · ${formatSizeWithInches(s.talla)} ${s.nota ? `· <strong class="text-slate-700">${s.nota}</strong>` : ''}</p></div>
-          <div class="text-right shrink-0"><span class="font-extrabold text-brand-accent block">+$${Number(s.total).toFixed(2)}</span><span class="text-[10px] text-slate-400">${s.fecha}</span></div>
-        </div>
-      `).join('');
+      box.innerHTML = recentSales.map(s => `<div class="bg-white p-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2 text-xs"><div><p class="font-bold text-slate-800">${s.marca} ${s.modelo} <span class="text-slate-400 font-normal">x${s.cantidad}</span></p><p class="text-[11px] text-slate-500">${s.color} · ${s.talla} cm ${s.nota ? `· <strong class="text-slate-700">${s.nota}</strong>` : ''}</p></div><div class="text-right shrink-0"><span class="font-extrabold text-brand-accent block">+$${Number(s.total).toFixed(2)}</span><span class="text-[10px] text-slate-400">${s.fecha}</span></div></div>`).join('');
     }
-
     function renderAdminTable() {
-      const q = (document.getElementById('adminStockSearch').value || '').toLowerCase();
-      const tbody = document.getElementById('adminTableBody');
+      const q = (document.getElementById('adminStockSearch').value || '').toLowerCase(), tbody = document.getElementById('adminTableBody');
       const list = allItems.filter(i => !q || i.modelo.toLowerCase().includes(q) || i.marca.toLowerCase().includes(q) || i.color.toLowerCase().includes(q));
-      tbody.innerHTML = list.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3"><p class="font-bold text-slate-900 text-xs">${item.marca} ${item.modelo}</p><span class="text-[11px] text-slate-400">${item.genero}</span></td>
-          <td class="p-3 text-xs"><span class="font-semibold text-slate-700">${item.color}</span><br><span class="text-slate-500">${formatSizeWithInches(item.talla)}</span></td>
-          <td class="p-3"><input type="number" step="0.01" id="price_${item.id}" value="${item.precio}" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold"></td>
-          <td class="p-3"><input type="number" id="stock_${item.id}" value="${item.stock}" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold ${item.stock === 0 ? 'bg-rose-50 text-rose-600 border-rose-300' : ''}"></td>
-          <td class="p-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="saveRowEdit('${item.id}')" class="bg-brand-primary hover:opacity-90 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">Guardar</button>
-            <button onclick="quickOneClickSale('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''} class="bg-brand-accent hover:opacity-90 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">-1 Venta</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = list.map(item => `<tr class="hover:bg-slate-50"><td class="p-3"><p class="font-bold text-slate-900 text-xs">${item.marca} ${item.modelo}</p><span class="text-[11px] text-slate-400">${item.genero}</span></td><td class="p-3 text-xs"><span class="font-semibold text-slate-700">${item.color}</span><br><span class="text-slate-500">${item.talla} cm</span></td><td class="p-3"><input type="number" step="0.01" id="price_${item.id}" value="${item.precio}" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold"></td><td class="p-3"><input type="number" id="stock_${item.id}" value="${item.stock}" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold ${item.stock === 0 ? 'bg-rose-50 text-rose-600 border-rose-300' : ''}"></td><td class="p-3 text-right space-x-1 whitespace-nowrap"><button onclick="saveRowEdit('${item.id}')" class="bg-brand-primary hover:opacity-90 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">Guardar</button><button onclick="quickOneClickSale('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''} class="bg-brand-accent hover:opacity-90 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">-1 Venta</button></td></tr>`).join('');
     }
     async function saveRowEdit(id) {
-      try {
-        const res = await apiPost({ action: 'updateVariant', token: authToken, id, newPrice: document.getElementById('price_' + id).value, newStock: document.getElementById('stock_' + id).value });
-        if (!res.ok) throw new Error(res.error);
-        onDataLoaded(res.data); showToast('Precio y stock guardados');
-      } catch (err) { showToast(err.message, true); }
+      try { const res = await apiPost({ action: 'updateVariant', token: authToken, id, newPrice: document.getElementById('price_' + id).value, newStock: document.getElementById('stock_' + id).value }); if (!res.ok) throw new Error(res.error); onDataLoaded(res.data); showToast('Precio y stock guardados'); }
+      catch (err) { showToast(err.message, true); }
     }
     async function quickOneClickSale(id) {
-      try {
-        const res = await apiPost({ action: 'registerSale', token: authToken, id, qty: 1, customUnitPrice: null, note: 'Venta rápida' });
-        if (!res.ok) throw new Error(res.error);
-        recentSales = res.data.recentSales || []; onDataLoaded(res.data.catalog); showToast('Venta rápida (-1) registrada');
-      } catch (err) { showToast(err.message, true); }
+      try { const res = await apiPost({ action: 'registerSale', token: authToken, id, qty: 1, customUnitPrice: null, note: 'Venta rápida' }); if (!res.ok) throw new Error(res.error); recentSales = res.data.recentSales || []; onDataLoaded(res.data.catalog); showToast('Venta rápida (-1) registrada'); }
+      catch (err) { showToast(err.message, true); }
     }
   </script>
 </body>
